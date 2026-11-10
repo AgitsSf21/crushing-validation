@@ -91,15 +91,34 @@ class LoginAJIController extends Controller
         }
 
         if ($authenticatedUser) {
-            // Cari user berdasarkan username, npk, atau email
-            $user = User::where('username', $authenticatedUser['username'] ?? '')
-                ->when(!empty($authenticatedUser['npk']), function ($q) use ($authenticatedUser) {
-                    return $q->orWhere('npk', $authenticatedUser['npk']);
-                })
-                ->when(!empty($authenticatedUser['email']), function ($q) use ($authenticatedUser) {
-                    return $q->orWhere('email', $authenticatedUser['email']);
-                })
-                ->first();
+            $incomingUsername = $authenticatedUser['username'] ?? '';
+            $incomingNpk = $authenticatedUser['npk'] ?? '';
+            $cleanNpk = !empty($incomingNpk) ? ltrim($incomingNpk, '0') : '';
+            $paddedNpk = !empty($cleanNpk) && is_numeric($cleanNpk) ? str_pad($cleanNpk, 4, '0', STR_PAD_LEFT) : $incomingNpk;
+            $incomingEmail = $authenticatedUser['email'] ?? '';
+            $incomingName = $authenticatedUser['name'] ?? '';
+
+            // Cari user berdasarkan username, npk (dengan/tanpa leading zero), email, atau nama
+            $user = User::where(function ($q) use ($incomingUsername, $incomingNpk, $cleanNpk, $paddedNpk, $incomingEmail, $incomingName) {
+                if (!empty($incomingUsername)) {
+                    $q->where('username', $incomingUsername);
+                }
+                if (!empty($incomingNpk)) {
+                    $q->orWhere('npk', $incomingNpk);
+                }
+                if (!empty($cleanNpk)) {
+                    $q->orWhere('npk', $cleanNpk);
+                }
+                if (!empty($paddedNpk)) {
+                    $q->orWhere('npk', $paddedNpk);
+                }
+                if (!empty($incomingEmail)) {
+                    $q->orWhere('email', $incomingEmail);
+                }
+                if (!empty($incomingName)) {
+                    $q->orWhere('full_name', $incomingName)->orWhere('name', $incomingName);
+                }
+            })->first();
 
             if (!$user) {
                 // Jika user belum ada di database lokal Crushing, otomatis buatkan akun

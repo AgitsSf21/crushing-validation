@@ -33,11 +33,16 @@ class AuthController extends Controller
         ]);
 
         $loginInput = trim($request->input('username'));
+        $cleanNpk = ltrim($loginInput, '0');
+        $paddedNpk = !empty($cleanNpk) && is_numeric($cleanNpk) ? str_pad($cleanNpk, 4, '0', STR_PAD_LEFT) : $loginInput;
         $password = $request->input('password');
 
-        // Cari berdasarkan username ATAU npk
+        // Cari berdasarkan username, nickname, ATAU npk (fleksibel dengan/tanpa leading zero)
         $user = User::where('username', $loginInput)
+            ->orWhere('nickname', $loginInput)
             ->orWhere('npk', $loginInput)
+            ->orWhere('npk', $cleanNpk)
+            ->orWhere('npk', $paddedNpk)
             ->first();
 
         if (!$user) {
