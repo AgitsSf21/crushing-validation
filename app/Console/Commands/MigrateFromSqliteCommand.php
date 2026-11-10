@@ -14,7 +14,10 @@ class MigrateFromSqliteCommand extends Command
 
     public function handle()
     {
-        $defaultPath = 'C:\\PROJECT_MAGANG\\E TICKET\\Crushing Validation\\Crushing Validation\\instance\\database.db';
+        $relativeCandidate = base_path('../Crushing Validation/Crushing Validation/instance/database.db');
+        $defaultPath = file_exists($relativeCandidate) 
+            ? $relativeCandidate 
+            : database_path('database.sqlite');
         $dbPath = $this->option('path') ?: $defaultPath;
 
         if (!file_exists($dbPath)) {

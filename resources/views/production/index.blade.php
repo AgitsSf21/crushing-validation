@@ -46,9 +46,9 @@
                             <div class="form-group">
                                 <label class="font-bold">Shift <span class="text-danger">*</span></label>
                                 <select name="shift" class="form-control" required>
-                                    <option value="1">Shift 1</option>
-                                    <option value="2">Shift 2</option>
-                                    <option value="3">Shift 3</option>
+                                    <option value="A" {{ old('shift') == 'A' ? 'selected' : '' }}>Shift A</option>
+                                    <option value="B" {{ old('shift') == 'B' ? 'selected' : '' }}>Shift B</option>
+                                    <option value="Non-Shift" {{ old('shift') == 'Non-Shift' ? 'selected' : '' }}>Non-Shift</option>
                                 </select>
                             </div>
                         </div>

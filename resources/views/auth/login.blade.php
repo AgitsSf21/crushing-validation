@@ -65,7 +65,7 @@
                     <a href="{{ route('forget.password.get') }}"><small>Forgot password?</small></a>
                 @endif
             </form>
-            <p class="m-t"> <small>AJI MIS &copy;copyright 2022</small> </p>
+            <p class="m-t"> <small>AJI MIS &copy;copyright {{ date('Y') }}</small> </p>
         </div>
     </div>
     <!-- Mainly scripts -->

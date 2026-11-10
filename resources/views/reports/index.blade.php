@@ -27,9 +27,9 @@
                         <label class="font-bold">Shift:</label>
                         <select name="shift" class="form-control">
                             <option value="">Semua Shift</option>
-                            <option value="1">Shift 1</option>
-                            <option value="2">Shift 2</option>
-                            <option value="3">Shift 3</option>
+                            <option value="A">Shift A</option>
+                            <option value="B">Shift B</option>
+                            <option value="Non-Shift">Non-Shift</option>
                         </select>
                     </div>
                     <button type="submit" class="btn btn-primary btn-lg block full-width font-bold">

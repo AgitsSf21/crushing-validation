@@ -62,7 +62,7 @@ return [
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
             'dump' => [
-                'dump_binary_path' => env('DB_DUMP_PATH', 'C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin'), 
+                'dump_binary_path' => env('DB_DUMP_PATH', is_dir('C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin') ? 'C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin' : null), 
                 'use_single_transaction',
                 // 'timeout' => 60 * 5, 
              ],
