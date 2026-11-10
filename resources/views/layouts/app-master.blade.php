@@ -92,7 +92,7 @@
                     Crushing Validation System <strong>v2.0</strong>
                 </div>
                 <div>
-                    <strong>Copyright</strong> PT Astra Juoku Indonesia (Anjar Suganda) &copy; {{ date('Y') }}
+                    <strong>Copyright</strong> PT Astra Juoku Indonesia &copy; {{ date('Y') }} (Anjar Suganda)
                 </div>
             </div>
         </div>
