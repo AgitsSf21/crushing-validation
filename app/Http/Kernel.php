@@ -23,7 +23,7 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            \App\Http\Middleware\DeviceTokenMiddleware::class,
+            // \App\Http\Middleware\DeviceTokenMiddleware::class, // Standar PFMEA: Autentikasi terpusat via Portal Utama AJI (SSO)
         ],
 
         'api' => [

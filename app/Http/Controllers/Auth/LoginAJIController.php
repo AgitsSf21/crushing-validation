@@ -19,15 +19,19 @@ use Spatie\Permission\Models\Role;
 class LoginAJIController extends Controller
 {
     /**
-     * Show login portal page - redirects to main login page or dashboard if logged in
+     * Show login portal page - redirects to dashboard if logged in, or back to Portal Utama AJI
      */
-    public function showLoginPortal()
+    public function showLoginPortal(Request $request)
     {
+        if ($request->has('token')) {
+            return $this->loginPortalAJI($request);
+        }
+
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
 
-        return redirect()->route('login');
+        return redirect()->away(config('services.portal_aji.base_url', env('API_BASE_URL', 'http://localhost:8000')));
     }
 
     /**
@@ -36,9 +40,17 @@ class LoginAJIController extends Controller
     public function loginPortalAJI(Request $request)
     {
         $rawToken = $request->token ?? $request->input('token');
-        Log::info('SSO Login received raw token: ' . substr($rawToken ?? '', 0, 30) . '...');
-
         $portalUrl = rtrim(config('services.portal_aji.base_url', env('API_BASE_URL', 'http://localhost:8000')), '/');
+
+        // Jika tidak ada token yang dikirim
+        if (empty($rawToken)) {
+            if (Auth::check()) {
+                return redirect()->route('dashboard');
+            }
+            return redirect()->away($portalUrl);
+        }
+
+        Log::info('SSO Login received raw token: ' . substr($rawToken ?? '', 0, 30) . '...');
         $client = new Client([
             'timeout' => 10.0,
             'connect_timeout' => 5.0,
@@ -67,6 +79,7 @@ class LoginAJIController extends Controller
 
         $authenticatedUser = null;
 
+        // 1. Coba verifikasi via API HTTP ke Portal Utama (/api/user)
         foreach ($candidateTokens as $token) {
             try {
                 $response = $client->get($portalUrl . '/api/user', [
@@ -87,6 +100,31 @@ class LoginAJIController extends Controller
                 }
             } catch (\Exception $e) {
                 Log::debug('SSO Token candidate failed: ' . $e->getMessage());
+            }
+        }
+
+        // 2. Fallback: Verifikasi langsung ke tabel personal_access_tokens di main_db jika HTTP terhambat
+        if (!$authenticatedUser && !empty($candidateTokens)) {
+            try {
+                foreach ($candidateTokens as $cand) {
+                    $parts = explode('|', $cand, 2);
+                    $hashed = count($parts) === 2 ? hash('sha256', $parts[1]) : hash('sha256', $cand);
+                    $tokenQuery = \Illuminate\Support\Facades\DB::connection('main_db')->table('personal_access_tokens');
+                    if (count($parts) === 2 && is_numeric($parts[0])) {
+                        $tokenQuery->where('id', $parts[0]);
+                    }
+                    $tokenRecord = $tokenQuery->where('token', $hashed)->first();
+                    if ($tokenRecord) {
+                        $portalUser = \Illuminate\Support\Facades\DB::connection('main_db')->table('users')->where('id', $tokenRecord->tokenable_id)->first();
+                        if ($portalUser) {
+                            $authenticatedUser = (array) $portalUser;
+                            Log::info('SSO token verified via direct database fallback for user: ' . ($portalUser->username ?? $portalUser->npk));
+                            break;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning('SSO database fallback lookup failed: ' . $e->getMessage());
             }
         }
 

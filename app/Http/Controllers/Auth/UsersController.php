@@ -21,6 +21,10 @@ class UsersController extends Controller
         $request->session()->regenerateToken();
         Auth::logout();
 
+        if ($request->hasCookie('crushing_device_token')) {
+            \Illuminate\Support\Facades\Cookie::queue(\Illuminate\Support\Facades\Cookie::forget('crushing_device_token'));
+        }
+
         return redirect(config('services.portal_aji.base_url', env('API_BASE_URL', 'http://localhost:8000')));
     }
 }

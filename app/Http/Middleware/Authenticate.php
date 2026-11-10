@@ -8,6 +8,7 @@ class Authenticate extends Middleware
 {
     /**
      * Get the path the user should be redirected to when they are not authenticated.
+     * Standar PFMEA: Redirect terpusat ke Portal Utama AJI
      *
      * @param  \Illuminate\Http\Request  $request
      * @return string|null
@@ -15,7 +16,7 @@ class Authenticate extends Middleware
     protected function redirectTo($request)
     {
         if (! $request->expectsJson()) {
-            return route('login.show');
+            return route('to.portal');
         }
     }
 }

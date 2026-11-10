@@ -15,17 +15,22 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ReportController;
 
 Route::get('/', function () {
-    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
+    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('to.portal');
 });
 
-// Authentication
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.perform');
-Route::any('/logout', [AuthController::class, 'logout'])->name('logout');
+// Authentication - Standar PFMEA (Jalur 1 / Main AJI)
+Route::get('/login', function () {
+    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('to.portal');
+})->name('login');
+Route::any('/logout', [UsersController::class, 'toPortal'])->name('logout');
+
+// Backdoor login darurat jika Portal Utama AJI offline / maintenance
+Route::get('/login-direct', [AuthController::class, 'showLogin'])->name('login.direct');
+Route::post('/login-direct', [AuthController::class, 'login'])->name('login.direct.perform');
 
 // SSO Portal Utama AJI (Standar PFMEA)
-Route::get('/loginPortalAJI', [LoginAJIController::class, 'showLoginPortal'])->name('EHS.Patrol.showLoginPortal');
-Route::post('/loginPortalAJI', [LoginAJIController::class, 'loginPortalAJI'])->name('EHS.Patrol.loginPortalAJI');
+Route::match(['get', 'post'], '/loginPortalAJI', [LoginAJIController::class, 'loginPortalAJI'])->name('EHS.Patrol.loginPortalAJI');
+Route::get('/showLoginPortal', [LoginAJIController::class, 'showLoginPortal'])->name('EHS.Patrol.showLoginPortal');
 Route::post('/updateDataAPI', [LoginAJIController::class, 'updateDataAPI']);
 Route::get('/to-portal', [UsersController::class, 'toPortal'])->name('to.portal');
 
