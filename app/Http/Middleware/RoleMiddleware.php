@@ -22,11 +22,20 @@ class RoleMiddleware
             return redirect()->route('login')->with('error', 'Akun Anda dinonaktifkan. Hubungi Admin.');
         }
 
-        if (!empty($roles) && !$user->hasAnyRole($roles)) {
-            if ($request->ajax() || $request->wantsJson()) {
-                return response()->json(['error' => 'Unauthorized action.'], 403);
+        if (!empty($roles)) {
+            $hasAccess = false;
+            if (in_array('above_member', $roles, true) && $user->isAboveMember()) {
+                $hasAccess = true;
+            } elseif ($user->hasAnyRole($roles)) {
+                $hasAccess = true;
             }
-            return redirect()->route('dashboard')->with('error', 'Anda tidak memiliki hak akses untuk halaman tersebut.');
+
+            if (!$hasAccess) {
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json(['error' => 'Wewenang ini memerlukan hak akses Leader, Foreman, atau Admin.'], 403);
+                }
+                return redirect()->route('dashboard')->with('error', 'Anda tidak memiliki hak akses untuk aksi tersebut.');
+            }
         }
 
         return $next($request);

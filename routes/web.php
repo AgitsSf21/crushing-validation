@@ -35,8 +35,8 @@ Route::middleware(['auth'])->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Production (Operator, Admin, Leader, Viewer)
-    Route::middleware(['role:operator,admin,leader,viewer'])->prefix('production')->name('production.')->group(function () {
+    // Production (Operator & Above)
+    Route::prefix('production')->name('production.')->group(function () {
         Route::get('/', [ProductionController::class, 'index'])->name('index');
         Route::post('/draft/add', [ProductionController::class, 'addDraftItem'])->name('draft.add');
         Route::delete('/draft/{id}', [ProductionController::class, 'removeDraftItem'])->name('draft.remove');
@@ -44,8 +44,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/ticket/{ticketNumber}', [ProductionController::class, 'ticketDetail'])->name('detail');
     });
 
-    // Pulling (Pulling, Admin, Leader, Viewer)
-    Route::middleware(['role:pulling,admin,leader,viewer'])->prefix('pulling')->name('pulling.')->group(function () {
+    // Pulling (Operator & Above)
+    Route::prefix('pulling')->name('pulling.')->group(function () {
         Route::get('/', [PullingController::class, 'index'])->name('index');
         Route::get('/verify/{ticketNumber}', [PullingController::class, 'verify'])->name('verify');
         Route::post('/item/{id}/validate', [PullingController::class, 'validateItem'])->name('item.validate');
@@ -54,20 +54,28 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/complete/{ticketNumber}', [PullingController::class, 'completePulling'])->name('complete');
     });
 
-    // Leader (Leader, Admin, Viewer)
-    Route::middleware(['role:leader,admin,viewer'])->prefix('leader')->name('leader.')->group(function () {
+    // Leader (View Terbuka; Aksi Approval & Edit Khusus Leader/Admin ke Atas)
+    Route::prefix('leader')->name('leader.')->group(function () {
         Route::get('/', [LeaderController::class, 'index'])->name('index');
         Route::get('/review/{ticketNumber}', [LeaderController::class, 'review'])->name('review');
-        Route::post('/item/{id}/qty', [LeaderController::class, 'updateItemQty'])->name('item.qty');
-        Route::delete('/item/{id}', [LeaderController::class, 'deleteItem'])->name('item.delete');
-        Route::post('/approve/{ticketNumber}', [LeaderController::class, 'approve'])->name('approve');
+        
+        // Aksi yang mengubah data hanya untuk Leader / Foreman / Admin
+        Route::middleware(['role:above_member'])->group(function () {
+            Route::post('/item/{id}/qty', [LeaderController::class, 'updateItemQty'])->name('item.qty');
+            Route::delete('/item/{id}', [LeaderController::class, 'deleteItem'])->name('item.delete');
+            Route::post('/approve/{ticketNumber}', [LeaderController::class, 'approve'])->name('approve');
+        });
     });
 
-    // MARIS (MARIS, Admin, Viewer)
-    Route::middleware(['role:maris,admin,viewer'])->prefix('maris')->name('maris.')->group(function () {
+    // MARIS (View Terbuka; Aksi Input MARIS & Closing Khusus MARIS/Admin ke Atas)
+    Route::prefix('maris')->name('maris.')->group(function () {
         Route::get('/', [MarisController::class, 'index'])->name('index');
-        Route::post('/input/{ticketNumber}', [MarisController::class, 'inputMarisNumber'])->name('input');
-        Route::post('/close-period', [MarisController::class, 'closePeriod'])->name('close_period');
+        
+        // Aksi input dan cut-off periode
+        Route::middleware(['role:above_member'])->group(function () {
+            Route::post('/input/{ticketNumber}', [MarisController::class, 'inputMarisNumber'])->name('input');
+            Route::post('/close-period', [MarisController::class, 'closePeriod'])->name('close_period');
+        });
     });
 
     // Monitoring (Semua Role)
@@ -76,10 +84,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/detail/{ticketNumber}', [MonitoringController::class, 'detail'])->name('detail');
     });
 
-    // Master Parts (Admin, MARIS, Viewer)
-    Route::middleware(['role:admin,maris,viewer'])->prefix('master-parts')->name('master_parts.')->group(function () {
+    // Master Parts (View Terbuka; Tambah Part Khusus di atas Member)
+    Route::prefix('master-parts')->name('master_parts.')->group(function () {
         Route::get('/', [MasterPartController::class, 'index'])->name('index');
-        Route::post('/store', [MasterPartController::class, 'store'])->name('store');
+        Route::middleware(['role:above_member'])->group(function () {
+            Route::post('/store', [MasterPartController::class, 'store'])->name('store');
+        });
     });
 
     // User Management (Admin Only)

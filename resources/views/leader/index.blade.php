@@ -35,9 +35,15 @@
                                 <td>{{ $t->operator_name ?? $t->operator_npk }}</td>
                                 <td>{{ $t->updated_at->format('d M Y, H:i') }}</td>
                                 <td class="text-right">
+                                    @if(auth()->user()->isAboveMember())
                                     <a href="{{ route('leader.review', $t->ticket_number) }}" class="btn btn-sm btn-danger font-bold">
-                                        <i class="fa fa-gavel"></i> Review & Koreksi
+                                        <i class="fa fa-gavel"></i> Review &amp; Koreksi
                                     </a>
+                                    @else
+                                    <a href="{{ route('leader.review', $t->ticket_number) }}" class="btn btn-sm btn-outline btn-primary font-bold">
+                                        <i class="fa fa-search"></i> Lihat Detail
+                                    </a>
+                                    @endif
                                 </td>
                             </tr>
                             @endforeach

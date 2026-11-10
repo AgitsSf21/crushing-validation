@@ -13,9 +13,13 @@
             <div class="ibox-title">
                 <h5>Data Komponen Part (Total: {{ $parts->total() }})</h5>
                 <div class="ibox-tools">
+                    @if(auth()->user()->isAboveMember())
                     <button class="btn btn-xs btn-primary font-bold" data-toggle="modal" data-target="#addPartModal">
                         <i class="fa fa-plus"></i> Tambah Part Baru
                     </button>
+                    @else
+                    <span class="badge badge-default font-bold" style="font-size: 11px; opacity: 0.8;"><i class="fa fa-eye"></i> Mode Lihat Saja</span>
+                    @endif
                 </div>
             </div>
             <div class="ibox-content">

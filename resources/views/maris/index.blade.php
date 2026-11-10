@@ -33,6 +33,7 @@
                                 </td>
                                 <td>Line {{ $at->line }} / Shift {{ $at->shift }}</td>
                                 <td>
+                                    @if(auth()->user()->isAboveMember())
                                     <form action="{{ route('maris.input', $at->ticket_number) }}" method="POST">
                                         @csrf
                                         <div class="input-group">
@@ -42,6 +43,11 @@
                                             </div>
                                         </div>
                                     </form>
+                                    @else
+                                    <span class="badge badge-warning" style="padding: 6px 10px; font-size: 11px;">
+                                        <i class="fa fa-clock-o"></i> Menunggu Admin MARIS
+                                    </span>
+                                    @endif
                                 </td>
                             </tr>
                             @empty
@@ -70,16 +76,22 @@
                 </div>
 
                 @if($completedTickets->isNotEmpty())
-                <form action="{{ route('maris.close_period') }}" method="POST">
-                    @csrf
-                    <div class="form-group">
-                        <label class="font-bold">Catatan Penutupan Periode (Opsional):</label>
-                        <input type="text" name="notes" class="form-control" placeholder="Contoh: Penutupan Shift Malam Batch 1">
+                    @if(auth()->user()->isAboveMember())
+                    <form action="{{ route('maris.close_period') }}" method="POST">
+                        @csrf
+                        <div class="form-group">
+                            <label class="font-bold">Catatan Penutupan Periode (Opsional):</label>
+                            <input type="text" name="notes" class="form-control" placeholder="Contoh: Penutupan Shift Malam Batch 1">
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-lg block full-width font-bold" onclick="return confirm('Tutup periode dan kunci transaksi tiket ini?')">
+                            <i class="fa fa-lock"></i> Selesai Transaksi Crushing Ticket
+                        </button>
+                    </form>
+                    @else
+                    <div class="alert alert-secondary font-bold text-center m-t-sm" style="background: #f8fafc; border: 1px solid #e2e8f0; color: #64748b;">
+                        <i class="fa fa-lock m-r-xs"></i> <strong>Mode Pantau (Read-Only)</strong>: Eksekusi cut-off penutupan periode MARIS dikelola oleh Admin MARIS.
                     </div>
-                    <button type="submit" class="btn btn-danger btn-lg block full-width font-bold" onclick="return confirm('Tutup periode dan kunci transaksi tiket ini?')">
-                        <i class="fa fa-lock"></i> Selesai Transaksi Crushing Ticket
-                    </button>
-                </form>
+                    @endif
                 @endif
 
                 <h5 class="m-t-lg font-bold border-bottom pb-2">Riwayat Periode Penutupan Terakhir:</h5>

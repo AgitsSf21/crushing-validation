@@ -187,4 +187,22 @@ class User extends Authenticatable
         } catch (\Throwable $e) {}
         return false;
     }
+
+    /**
+     * Cek apakah pengguna berada di tingkat atas member (Leader, Foreman, SPV, Admin, MARIS)
+     */
+    public function isAboveMember(): bool
+    {
+        $aboveRoles = ['admin', 'leader', 'foreman', 'supervisor', 'spv', 'maris'];
+        return $this->hasAnyRole($aboveRoles) 
+            || in_array(strtolower($this->role ?? ''), $aboveRoles, true);
+    }
+
+    /**
+     * Cek apakah pengguna adalah operator / member biasa
+     */
+    public function isMember(): bool
+    {
+        return !$this->isAboveMember();
+    }
 }

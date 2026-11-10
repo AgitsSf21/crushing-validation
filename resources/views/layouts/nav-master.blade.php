@@ -32,51 +32,48 @@
                 </a>
             </li>
 
-            <!-- Production (Operator / Admin / Leader / Viewer) -->
-            @if(auth()->user()->hasAnyRole(['operator', 'admin', 'leader', 'viewer']))
+            <!-- Production (E-Ticket) -->
             <li class="{{ request()->routeIs('production.*') ? 'active' : '' }}">
                 <a href="{{ route('production.index') }}">
                     <i class="fa fa-cogs"></i> <span class="nav-label">Production E-Ticket</span>
                 </a>
             </li>
-            @endif
 
-            <!-- Pulling (Pulling / Admin / Leader / Viewer) -->
-            @if(auth()->user()->hasAnyRole(['pulling', 'admin', 'leader', 'viewer']))
+            <!-- Pulling Validation -->
             <li class="{{ request()->routeIs('pulling.*') ? 'active' : '' }}">
                 <a href="{{ route('pulling.index') }}">
                     <i class="fa fa-truck"></i> <span class="nav-label">Pulling Validation</span>
                 </a>
             </li>
-            @endif
 
-            <!-- Leader Approval (Leader / Admin / Viewer) -->
-            @if(auth()->user()->hasAnyRole(['leader', 'admin', 'viewer']))
+            <!-- Leader Review -->
             <li class="{{ request()->routeIs('leader.*') ? 'active' : '' }}">
                 <a href="{{ route('leader.index') }}">
                     <i class="fa fa-check-circle"></i> <span class="nav-label">Leader Review</span>
+                    @if(auth()->user()->isMember())
+                        <span class="badge badge-default float-right" style="font-size: 10px; opacity: 0.7;">View</span>
+                    @endif
                 </a>
             </li>
-            @endif
 
-            <!-- MARIS (MARIS / Admin / Viewer) -->
-            @if(auth()->user()->hasAnyRole(['maris', 'admin', 'viewer']))
+            <!-- MARIS & Closing -->
             <li class="{{ request()->routeIs('maris.*') ? 'active' : '' }}">
                 <a href="{{ route('maris.index') }}">
-                    <i class="fa fa-file-text"></i> <span class="nav-label">MARIS & Closing</span>
+                    <i class="fa fa-file-text"></i> <span class="nav-label">MARIS &amp; Closing</span>
+                    @if(auth()->user()->isMember())
+                        <span class="badge badge-default float-right" style="font-size: 10px; opacity: 0.7;">View</span>
+                    @endif
                 </a>
             </li>
-            @endif
 
-            <!-- Monitoring (Semua Role) -->
+            <!-- Monitoring Tiket -->
             <li class="{{ request()->routeIs('monitoring.*') ? 'active' : '' }}">
                 <a href="{{ route('monitoring.index') }}">
                     <i class="fa fa-desktop"></i> <span class="nav-label">Monitoring Tiket</span>
                 </a>
             </li>
 
-            <!-- Master Data Dropdown (Admin / MARIS) -->
-            @if(auth()->user()->hasAnyRole(['admin', 'maris']))
+            <!-- Master Data Dropdown -->
             <li class="{{ request()->routeIs(['master_parts.*', 'members.*']) ? 'active' : '' }}">
                 <a href="#">
                     <i class="fa fa-database"></i> <span class="nav-label">Master Data</span>
@@ -88,12 +85,11 @@
                     </li>
                     @if(auth()->user()->isRole('admin'))
                     <li class="{{ request()->routeIs('members.*') ? 'active' : '' }}">
-                        <a href="{{ route('members.index') }}"><i class="fa fa-users"></i> User & Karyawan</a>
+                        <a href="{{ route('members.index') }}"><i class="fa fa-users"></i> User &amp; Karyawan</a>
                     </li>
                     @endif
                 </ul>
             </li>
-            @endif
 
             <!-- Report (Semua Role) -->
             <li class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
