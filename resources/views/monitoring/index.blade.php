@@ -13,28 +13,19 @@
         <div class="ibox float-e-margins">
             <div class="ibox-title">
                 <h5><i class="fa fa-filter text-navy"></i> Filter Pencarian Tiket</h5>
+                <div class="ibox-tools" id="reset-filter-container" style="{{ ($hasFilter ?? false) ? '' : 'display: none;' }}">
+                    <a href="{{ route('monitoring.index') }}" id="btn-reset-filter" class="btn btn-xs btn-outline btn-warning font-bold" style="padding: 2px 8px; border-radius: 3px;" title="Bersihkan semua filter">
+                        <i class="fa fa-refresh"></i> Reset Filter
+                    </a>
+                </div>
             </div>
             <div class="ibox-content">
-                <form action="{{ route('monitoring.index') }}" method="GET" class="form-row">
-                    <div class="col-md-2 form-group">
-                        <label class="font-bold"><small>LINE</small></label>
-                        <select name="line" class="form-control form-control-sm">
-                            <option value="">Semua Line</option>
-                            @foreach($lines as $l)
-                                <option value="{{ $l }}" {{ request('line') == $l ? 'selected' : '' }}>{{ $l }}</option>
-                            @endforeach
-                        </select>
+                <form id="monitoring-filter-form" action="{{ route('monitoring.index') }}" method="GET" class="form-row align-items-end">
+                    <div class="col-md-3 form-group mb-2">
+                        <label class="font-bold"><small><i class="fa fa-ticket text-navy"></i> NOMOR / KODE TIKET</small></label>
+                        <input type="text" id="search-ticket-input" name="ticket_number" value="{{ request('ticket_number') }}" class="form-control form-control-sm" placeholder="Ketik atau paste kode tiket di sini..." autocomplete="off">
                     </div>
-                    <div class="col-md-2 form-group">
-                        <label class="font-bold"><small>SHIFT</small></label>
-                        <select name="shift" class="form-control form-control-sm">
-                            <option value="">Semua Shift</option>
-                            <option value="A" {{ request('shift') == 'A' ? 'selected' : '' }}>Shift A</option>
-                            <option value="B" {{ request('shift') == 'B' ? 'selected' : '' }}>Shift B</option>
-                            <option value="Non-Shift" {{ request('shift') == 'Non-Shift' ? 'selected' : '' }}>Non-Shift</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3 form-group">
+                    <div class="col-md-2 form-group mb-2">
                         <label class="font-bold"><small>STATUS TIKET</small></label>
                         <select name="status" class="form-control form-control-sm">
                             <option value="">Semua Status</option>
@@ -44,17 +35,34 @@
                             <option value="MARIS Completed" {{ request('status') == 'MARIS Completed' ? 'selected' : '' }}>MARIS Completed</option>
                         </select>
                     </div>
-                    <div class="col-md-2 form-group">
+                    <div class="col-md-1 form-group mb-2">
+                        <label class="font-bold"><small>LINE</small></label>
+                        <select name="line" class="form-control form-control-sm">
+                            <option value="">Semua</option>
+                            @foreach($lines as $l)
+                                <option value="{{ $l }}" {{ request('line') == $l ? 'selected' : '' }}>{{ $l }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-1 form-group mb-2">
+                        <label class="font-bold"><small>SHIFT</small></label>
+                        <select name="shift" class="form-control form-control-sm">
+                            <option value="">Semua</option>
+                            <option value="A" {{ request('shift') == 'A' ? 'selected' : '' }}>Shift A</option>
+                            <option value="B" {{ request('shift') == 'B' ? 'selected' : '' }}>Shift B</option>
+                            <option value="Non-Shift" {{ request('shift') == 'Non-Shift' ? 'selected' : '' }}>Non-Shift</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 form-group mb-2">
                         <label class="font-bold"><small>DARI TANGGAL</small></label>
                         <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control form-control-sm">
                     </div>
-                    <div class="col-md-2 form-group">
+                    <div class="col-md-2 form-group mb-2">
                         <label class="font-bold"><small>SAMPAI TANGGAL</small></label>
                         <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control form-control-sm">
                     </div>
-                    <div class="col-md-1 form-group">
-                        <label>&nbsp;</label>
-                        <button type="submit" class="btn btn-sm btn-primary block full-width font-bold"><i class="fa fa-search"></i></button>
+                    <div class="col-md-1 form-group mb-2">
+                        <button type="submit" id="btn-search-submit" class="btn btn-sm btn-primary block full-width font-bold" title="Cari Tiket"><i class="fa fa-search"></i></button>
                     </div>
                 </form>
             </div>
@@ -65,65 +73,108 @@
     <div class="col-lg-12">
         <div class="ibox float-e-margins">
             <div class="ibox-title">
-                <h5>Daftar Tiket (Total: {{ $tickets->total() }} Data)</h5>
+                <h5>Daftar Tiket (<span id="total-ticket-count">Total: {{ $tickets->total() }} Data</span>)</h5>
             </div>
-            <div class="ibox-content">
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                            <tr>
-                                <th>No. Tiket</th>
-                                <th>Tanggal Buat</th>
-                                <th>Line / Shift</th>
-                                <th>Operator</th>
-                                <th>Part Summary</th>
-                                <th>Status</th>
-                                <th>No. MARIS</th>
-                                <th class="text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($tickets as $t)
-                            <tr>
-                                <td><strong class="text-navy">{{ $t->ticket_number }}</strong></td>
-                                <td>{{ $t->created_at->format('d M Y, H:i') }}</td>
-                                <td>Line {{ $t->line }} / Shift {{ $t->shift }}</td>
-                                <td>{{ $t->operator_name }}</td>
-                                <td>{{ $t->transactions->count() }} Part ({{ $t->total_quantity }} pcs)</td>
-                                <td>
-                                    @if($t->status == 'Pending Pulling')
-                                        <span class="badge badge-warning text-white">Pending Pulling</span>
-                                    @elseif($t->status == 'Need Leader Approval')
-                                        <span class="badge badge-danger">Need Leader</span>
-                                    @elseif($t->status == 'Approved')
-                                        <span class="badge badge-primary">Approved</span>
-                                    @elseif($t->status == 'MARIS Completed')
-                                        <span class="badge badge-info">MARIS Completed</span>
-                                    @else
-                                        <span class="badge badge-secondary">{{ $t->status }}</span>
-                                    @endif
-                                </td>
-                                <td>{{ $t->maris_transaction_number ?? '-' }}</td>
-                                <td class="text-right">
-                                    <a href="{{ route('monitoring.detail', $t->ticket_number) }}" class="btn btn-xs btn-outline btn-primary">
-                                        <i class="fa fa-eye"></i> Detail
-                                    </a>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="8" class="text-center text-muted py-4">Tidak ada data tiket yang cocok dengan filter.</td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="d-flex justify-content-center m-t-md">
-                    {{ $tickets->withQueryString()->links() }}
-                </div>
+            <div class="ibox-content" id="monitoring-table-container">
+                @include('monitoring.partials.table', ['tickets' => $tickets])
             </div>
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    let debounceTimer = null;
+    const filterForm = $('#monitoring-filter-form');
+    const tableContainer = $('#monitoring-table-container');
+    const totalCountSpan = $('#total-ticket-count');
+    const resetContainer = $('#reset-filter-container');
+    const searchInput = $('#search-ticket-input');
+    const submitBtn = $('#btn-search-submit');
+
+    function fetchFilteredData(url = filterForm.attr('action')) {
+        // Tampilkan indikator loading halus tanpa mengganggu tata letak
+        tableContainer.css('opacity', '0.5');
+        submitBtn.html('<i class="fa fa-spinner fa-spin"></i>');
+
+        const formData = filterForm.serialize();
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            data: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            success: function(res) {
+                tableContainer.html(res.html).css('opacity', '1');
+                totalCountSpan.text('Total: ' + res.total + ' Data');
+                
+                if (res.has_filter) {
+                    resetContainer.fadeIn(200);
+                } else {
+                    resetContainer.fadeOut(200);
+                }
+                submitBtn.html('<i class="fa fa-search"></i>');
+
+                // Sinkronkan URL browser tanpa reload halaman (agar jika di-refresh filter tetap aktif)
+                const baseUrl = url.split('?')[0];
+                const newUrl = formData ? (baseUrl + '?' + formData) : baseUrl;
+                window.history.replaceState({ path: newUrl }, '', newUrl);
+            },
+            error: function(xhr) {
+                tableContainer.css('opacity', '1');
+                submitBtn.html('<i class="fa fa-search"></i>');
+                console.error('Filter AJAX error:', xhr);
+            }
+        });
+    }
+
+    // 1. Live search saat mengetik, copy-paste, atau hapus teks (Debounce 300ms)
+    searchInput.on('input paste keyup', function(e) {
+        if (e.which === 13) {
+            e.preventDefault();
+            clearTimeout(debounceTimer);
+            fetchFilteredData();
+            return;
+        }
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() {
+            fetchFilteredData();
+        }, 300);
+    });
+
+    // 2. Filter otomatis saat dropdown atau tanggal dipilih
+    filterForm.find('select, input[type="date"]').on('change', function() {
+        clearTimeout(debounceTimer);
+        fetchFilteredData();
+    });
+
+    // 3. Tangani submit form (klik tombol cari atau tekan Enter) tanpa reload
+    filterForm.on('submit', function(e) {
+        e.preventDefault();
+        clearTimeout(debounceTimer);
+        fetchFilteredData();
+    });
+
+    // 4. Paginasi AJAX tanpa reload halaman
+    $(document).on('click', '#monitoring-pagination .pagination a', function(e) {
+        e.preventDefault();
+        const pageUrl = $(this).attr('href');
+        if (pageUrl) {
+            fetchFilteredData(pageUrl);
+        }
+    });
+
+    // 5. Reset Filter via AJAX
+    $(document).on('click', '#btn-reset-filter', function(e) {
+        e.preventDefault();
+        filterForm[0].reset();
+        searchInput.val('');
+        filterForm.find('select').val('');
+        filterForm.find('input[type="date"]').val('');
+        fetchFilteredData(filterForm.attr('action'));
+    });
+});
+</script>
+@endpush

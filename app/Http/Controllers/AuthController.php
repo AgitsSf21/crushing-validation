@@ -24,6 +24,7 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        
         $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
@@ -75,7 +76,7 @@ class AuthController extends Controller
         // 1 tahun cookie
         Cookie::queue('crushing_device_token', $deviceToken, 60 * 24 * 365);
 
-        return redirect()->intended(route('dashboard'))->with('success', 'Selamat datang kembali, ' . ($user->nickname ?? $user->full_name) . '!');
+        return redirect()->intended(route('dashboard'));
     }
 
     public function logout(Request $request)

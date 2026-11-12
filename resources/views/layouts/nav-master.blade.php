@@ -2,23 +2,9 @@
     <div class="sidebar-collapse">
         <ul class="nav metismenu" id="side-menu">
             <li class="nav-header">
-                <div class="dropdown profile-element">
+                <div class="profile-element">
                     <img alt="image" class="rounded-circle" src="{{ asset('image/user.png') }}" width="48" height="48"/>
-                    <a data-toggle="dropdown" class="dropdown-toggle" href="#">
-                        <span class="block m-t-xs font-bold">{{ auth()->user()->nickname ?? auth()->user()->full_name }}</span>
-                        <span class="text-muted text-xs block">
-                            NPK: {{ auth()->user()->npk }} ({{ strtoupper(auth()->user()->role) }})
-                            <b class="caret"></b>
-                        </span>
-                    </a>
-                    <ul class="dropdown-menu animated fadeInRight m-t-xs">
-                        <li>
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="dropdown-item text-danger">Logout</button>
-                            </form>
-                        </li>
-                    </ul>
+                    <span class="block m-t-xs font-bold" style="color: #ffffff; font-size: 14px;">{{ auth()->user()->nickname ?? auth()->user()->full_name }}</span>
                 </div>
                 <div class="logo-element">
                     AJI

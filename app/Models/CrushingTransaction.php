@@ -23,7 +23,14 @@ class CrushingTransaction extends Model
         'validation_status',
         'validated_at',
         'validated_by',
+        'photo_path',
+        'description',
     ];
+
+    public function getPhotoUrlAttribute()
+    {
+        return $this->photo_path ? asset('storage/' . $this->photo_path) : null;
+    }
 
     protected $casts = [
         'quantity' => 'integer',

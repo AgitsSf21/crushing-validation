@@ -158,6 +158,19 @@ class User extends Authenticatable
     }
 
     /**
+     * Get formatted role and department string (e.g., "Foreman Produksi") (Standar PFMEA)
+     */
+    public function getFormattedRoleAttribute(): string
+    {
+        $pos = $this->position_name;
+        $dept = $this->department_name;
+        if ($pos && $dept) {
+            return "{$pos} {$dept}";
+        }
+        return $pos ?: ($dept ?: strtoupper($this->role ?? ''));
+    }
+
+    /**
      * Helper cek role (kompatibel kolom role lokal dan Spatie role)
      */
     public function isRole($role)

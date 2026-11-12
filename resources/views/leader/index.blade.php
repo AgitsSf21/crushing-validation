@@ -15,32 +15,60 @@
             </div>
             <div class="ibox-content">
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover dataTables-example">
-                        <thead>
+                    <table class="table table-bordered table-striped table-hover dataTables-example align-middle mb-0" style="font-size: 12.5px;">
+                        <thead style="background-color: #f8fafc; color: #334155;">
                             <tr>
-                                <th>No. Tiket</th>
-                                <th>Line / Shift</th>
-                                <th>Alasan Eskalasi</th>
-                                <th>Operator</th>
-                                <th>Waktu Eskalasi</th>
-                                <th class="text-right">Aksi</th>
+                                <th style="white-space: nowrap; width: 170px;">No. Tiket</th>
+                                <th class="text-center" style="white-space: nowrap; width: 130px;">Line / Shift</th>
+                                <th style="vertical-align: middle;">Alasan Eskalasi (Alert Pulling)</th>
+                                <th style="white-space: nowrap; width: 150px;">Operator</th>
+                                <th class="text-center" style="white-space: nowrap; width: 140px;">Waktu Eskalasi</th>
+                                <th class="text-right" style="white-space: nowrap; width: 130px;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($tickets as $t)
                             <tr>
-                                <td><strong class="text-navy">{{ $t->ticket_number }}</strong></td>
-                                <td>Line {{ $t->line }} / Shift {{ $t->shift }}</td>
-                                <td><span class="text-danger font-bold"><i class="fa fa-exclamation-circle"></i> {{ $t->need_leader_reason }}</span></td>
-                                <td>{{ $t->operator_name ?? $t->operator_npk }}</td>
-                                <td>{{ $t->updated_at->format('d M Y, H:i') }}</td>
-                                <td class="text-right">
+                                <td class="align-middle" style="white-space: nowrap;">
+                                    <strong class="text-navy" style="font-size: 13.5px;">{{ $t->ticket_number }}</strong>
+                                </td>
+                                <td class="text-center align-middle" style="white-space: nowrap;">
+                                    <span class="badge badge-default font-bold" style="font-size: 11px; padding: 3px 6px;">Line {{ $t->line }}</span>
+                                    <span class="badge badge-primary font-bold" style="font-size: 11px; padding: 3px 6px;">Shift {{ $t->shift }}</span>
+                                </td>
+                                <td class="align-middle">
+                                    @if($t->pulling_chat_alert)
+                                        <div class="font-bold text-danger" style="font-size: 12.5px;">
+                                            <i class="fa fa-exclamation-triangle"></i> {{ $t->pulling_chat_alert }}
+                                        </div>
+                                        @if($t->need_leader_reason && $t->need_leader_reason !== $t->pulling_chat_alert && $t->need_leader_reason !== 'Catatan eskalasi verifikasi pulling dari operator.')
+                                            <div class="text-muted" style="font-size: 11px; margin-top: 2px;">
+                                                {{ $t->need_leader_reason }}
+                                            </div>
+                                        @endif
+                                    @elseif($t->need_leader_reason)
+                                        <span class="text-danger font-bold" style="font-size: 12.5px;">
+                                            <i class="fa fa-exclamation-triangle"></i> {{ $t->need_leader_reason }}
+                                        </span>
+                                    @else
+                                        <span class="text-danger font-bold" style="font-size: 12.5px;">
+                                            <i class="fa fa-exclamation-circle"></i> Butuh Approval Leader
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="align-middle" style="white-space: nowrap;">
+                                    <i class="fa fa-user-circle text-muted mr-1"></i> {{ $t->operator_name ?? $t->operator_npk }}
+                                </td>
+                                <td class="text-center align-middle" style="white-space: nowrap; color: #475569; font-size: 12px;">
+                                    {{ $t->updated_at->format('d M Y, H:i') }}
+                                </td>
+                                <td class="text-right align-middle" style="white-space: nowrap;">
                                     @if(auth()->user()->isAboveMember())
-                                    <a href="{{ route('leader.review', $t->ticket_number) }}" class="btn btn-sm btn-danger font-bold">
+                                    <a href="{{ route('leader.review', $t->ticket_number) }}" class="btn btn-xs btn-danger font-bold" style="border-radius: 3px; padding: 3px 10px;">
                                         <i class="fa fa-gavel"></i> Review &amp; Koreksi
                                     </a>
                                     @else
-                                    <a href="{{ route('leader.review', $t->ticket_number) }}" class="btn btn-sm btn-outline btn-primary font-bold">
+                                    <a href="{{ route('leader.review', $t->ticket_number) }}" class="btn btn-xs btn-outline btn-primary font-bold" style="border-radius: 3px; padding: 3px 10px;">
                                         <i class="fa fa-search"></i> Lihat Detail
                                     </a>
                                     @endif

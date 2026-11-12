@@ -37,39 +37,126 @@ class PullingController extends Controller
 
         $status = $request->input('status', 'Validated');
 
+        $validatedAt = ($status == 'Waiting') ? null : Carbon::now();
+        $validatedBy = ($status == 'Waiting') ? null : $user->username . ' (' . $user->npk . ')';
+
         $item->update([
             'validation_status' => $status,
-            'validated_at' => Carbon::now(),
-            'validated_by' => $user->username . ' (' . $user->npk . ')',
+            'validated_at' => $validatedAt,
+            'validated_by' => $validatedBy,
         ]);
+
+        $logDesc = ($status == 'Waiting')
+            ? 'Reset validasi part ' . $item->part_number . ' kembali ke Menunggu'
+            : 'Validasi Part ' . $item->part_number . ' : Status menjadi ' . $status;
 
         ActivityLog::create([
             'ticket_id' => $item->ticket_id,
             'actor' => $user->username . ' (' . $user->npk . ')',
-            'activity' => 'Validasi Part ' . $item->part_number . ' : Status menjadi ' . $status,
+            'activity' => $logDesc,
         ]);
 
-        return back()->with('success', 'Status item part berhasil diperbarui.');
+        $message = ($status == 'Waiting')
+            ? 'Validasi part ' . $item->part_number . ' berhasil di-reset ke status Menunggu.'
+            : 'Status item part ' . $item->part_number . ' berhasil diperbarui menjadi ' . $status . '.';
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'status' => $status,
+                'item_id' => $id,
+            ]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    public function uploadItemPhoto(Request $request, $id)
+    {
+        $request->validate([
+            'photo' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
+        ]);
+
+        $item = CrushingTransaction::findOrFail($id);
+        $user = Auth::user();
+
+        $path = $request->file('photo')->store('tickets/parts', 'public');
+        $item->update(['photo_path' => $path]);
+
+        ActivityLog::create([
+            'ticket_id' => $item->ticket_id,
+            'actor' => $user->username . ' (' . $user->npk . ')',
+            'activity' => 'Mengunggah bukti foto untuk part ' . $item->part_number,
+        ]);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Foto bukti part berhasil diunggah.',
+                'photo_url' => asset('storage/' . $path),
+            ]);
+        }
+
+        return back()->with('success', 'Foto bukti part ' . $item->part_number . ' berhasil diunggah.');
+    }
+
+    public function updateItemDescription(Request $request, $id)
+    {
+        $request->validate([
+            'description' => 'nullable|string|max:1000',
+        ]);
+
+        $item = CrushingTransaction::findOrFail($id);
+        $user = Auth::user();
+
+        $item->update(['description' => $request->description]);
+
+        ActivityLog::create([
+            'ticket_id' => $item->ticket_id,
+            'actor' => $user->username . ' (' . $user->npk . ')',
+            'activity' => 'Memperbarui rincian/uraian part ' . $item->part_number,
+        ]);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Uraian detail part berhasil disimpan.',
+                'description' => $item->description,
+            ]);
+        }
+
+        return back()->with('success', 'Uraian detail part ' . $item->part_number . ' berhasil disimpan.');
     }
 
     public function escalateToLeader(Request $request, $ticketNumber)
     {
         $request->validate([
-            'need_leader_reason' => 'required|string|max:255',
+            'need_leader_reason' => 'nullable|string|max:255',
+            'pulling_chat_alert' => 'nullable|string|max:1000',
         ]);
 
-        $ticket = CrushingTicket::where('ticket_number', $ticketNumber)->firstOrFail();
+        $ticket = CrushingTicket::with('transactions')->where('ticket_number', $ticketNumber)->firstOrFail();
         $user = Auth::user();
+
+        $chatAlert = trim($request->input('pulling_chat_alert', ''));
+        $rejectedCount = $ticket->transactions->where('validation_status', 'Rejected')->count();
+        if ($rejectedCount > 0) {
+            $reason = 'Terdapat ' . $rejectedCount . ' part fisik yang ditolak saat verifikasi pulling.';
+        } else {
+            $reason = 'Catatan eskalasi verifikasi pulling dari operator.';
+        }
 
         $ticket->update([
             'status' => 'Need Leader Approval',
-            'need_leader_reason' => $request->need_leader_reason,
+            'need_leader_reason' => $reason,
+            'pulling_chat_alert' => $chatAlert ?: null,
         ]);
 
         ActivityLog::create([
             'ticket_id' => $ticket->id,
             'actor' => $user->username . ' (' . $user->npk . ')',
-            'activity' => 'Eskalasi ke Leader: ' . $request->need_leader_reason,
+            'activity' => 'Eskalasi ke Leader: ' . $reason . (!empty($chatAlert) ? ' | Chat Alert: ' . $chatAlert : ''),
         ]);
 
         return redirect()->route('pulling.index')->with('warning', 'Tiket ' . $ticketNumber . ' dieskalasikan ke Leader.');
@@ -95,7 +182,7 @@ class PullingController extends Controller
         return back()->with('success', 'Bukti foto berhasil diunggah.');
     }
 
-    public function completePulling($ticketNumber)
+    public function completePulling(Request $request, $ticketNumber)
     {
         $ticket = CrushingTicket::with('transactions')->where('ticket_number', $ticketNumber)->firstOrFail();
         $user = Auth::user();
@@ -105,10 +192,42 @@ class PullingController extends Controller
             return back()->with('error', 'Masih ada ' . $unvalidated . ' part yang belum divalidasi.');
         }
 
+        $chatAlert = trim($request->input('pulling_chat_alert', ''));
+        $hasRejected = $ticket->transactions->where('validation_status', 'Rejected')->count() > 0;
+
+        // Jika terdapat part yang Ditolak ATAU jika operator menyertakan Pesan/Catatan untuk Leader
+        if ($hasRejected || !empty($chatAlert)) {
+            $rejectedCount = $ticket->transactions->where('validation_status', 'Rejected')->count();
+            if ($rejectedCount > 0) {
+                $reason = 'Terdapat ' . $rejectedCount . ' part fisik yang ditolak saat verifikasi pulling.';
+            } else {
+                $reason = 'Catatan eskalasi verifikasi pulling dari operator.';
+            }
+
+            $ticket->update([
+                'status' => 'Need Leader Approval',
+                'need_leader_reason' => $reason,
+                'pulling_chat_alert' => $chatAlert ?: null,
+                'approved_at' => null,
+                'approved_by' => null,
+            ]);
+
+            ActivityLog::create([
+                'ticket_id' => $ticket->id,
+                'actor' => $user->username . ' (' . $user->npk . ')',
+                'activity' => 'Eskalasi ke Leader Review: ' . $reason . (!empty($chatAlert) ? ' | Chat Alert: ' . $chatAlert : ''),
+            ]);
+
+            return redirect()->route('pulling.index')->with('warning', 'Tiket ' . $ticketNumber . ' berhasil dikirim ke Leader Review.');
+        }
+
+        // Jika semua part Sesuai dan tidak ada catatan eskalasi -> Selesai & Approve langsung
         $ticket->update([
             'status' => 'Approved',
             'approved_at' => Carbon::now(),
             'approved_by' => $user->username . ' (' . $user->npk . ')',
+            'need_leader_reason' => null,
+            'pulling_chat_alert' => null,
         ]);
 
         ActivityLog::create([

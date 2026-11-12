@@ -15,18 +15,13 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ReportController;
 
 Route::get('/', function () {
-    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('to.portal');
+    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
 });
 
-// Authentication - Standar PFMEA (Jalur 1 / Main AJI)
-Route::get('/login', function () {
-    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('to.portal');
-})->name('login');
-Route::any('/logout', [UsersController::class, 'toPortal'])->name('logout');
-
-// Backdoor login darurat jika Portal Utama AJI offline / maintenance
-Route::get('/login-direct', [AuthController::class, 'showLogin'])->name('login.direct');
-Route::post('/login-direct', [AuthController::class, 'login'])->name('login.direct.perform');
+// Authentication
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.perform');
+Route::any('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // SSO Portal Utama AJI (Standar PFMEA)
 Route::match(['get', 'post'], '/loginPortalAJI', [LoginAJIController::class, 'loginPortalAJI'])->name('EHS.Patrol.loginPortalAJI');
@@ -54,6 +49,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [PullingController::class, 'index'])->name('index');
         Route::get('/verify/{ticketNumber}', [PullingController::class, 'verify'])->name('verify');
         Route::post('/item/{id}/validate', [PullingController::class, 'validateItem'])->name('item.validate');
+        Route::post('/item/{id}/photo', [PullingController::class, 'uploadItemPhoto'])->name('item.photo');
+        Route::post('/item/{id}/description', [PullingController::class, 'updateItemDescription'])->name('item.description');
         Route::post('/escalate/{ticketNumber}', [PullingController::class, 'escalateToLeader'])->name('escalate');
         Route::post('/photo/{ticketNumber}', [PullingController::class, 'uploadPhoto'])->name('photo.upload');
         Route::post('/complete/{ticketNumber}', [PullingController::class, 'completePulling'])->name('complete');
@@ -67,7 +64,9 @@ Route::middleware(['auth'])->group(function () {
         // Aksi yang mengubah data hanya untuk Leader / Foreman / Admin
         Route::middleware(['role:above_member'])->group(function () {
             Route::post('/item/{id}/qty', [LeaderController::class, 'updateItemQty'])->name('item.qty');
+            Route::post('/item/{id}/ng', [LeaderController::class, 'updateItemNg'])->name('item.ng');
             Route::delete('/item/{id}', [LeaderController::class, 'deleteItem'])->name('item.delete');
+            Route::post('/return-to-pulling/{ticketNumber}', [LeaderController::class, 'returnToPulling'])->name('return.pulling');
             Route::post('/approve/{ticketNumber}', [LeaderController::class, 'approve'])->name('approve');
         });
     });

@@ -65,6 +65,22 @@
                     <a href="{{ route('forget.password.get') }}"><small>Forgot password?</small></a>
                 @endif
             </form>
+
+            <!-- Quick Login Pengujian (Operator & Leader) -->
+            <div class="m-t-md p-xs" style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; margin-top: 20px; padding: 12px 10px;">
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: .5px; margin-bottom: 10px;">
+                    <i class="fa fa-bolt text-warning"></i> Quick Login (Akses Cepat Pengujian)
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: center;">
+                    <button type="button" class="btn btn-sm btn-outline btn-primary" onclick="quickLogin('umu.t', 'password')" style="flex: 1; font-weight: 600; padding: 7px 4px;" title="Login sebagai Operator">
+                        <i class="fa fa-user"></i> Operator<br><small style="font-size: 10px; opacity: 0.85;">umu.t (Member)</small>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline btn-danger" onclick="quickLogin('endang.a', 'password')" style="flex: 1; font-weight: 600; padding: 7px 4px;" title="Login sebagai Leader">
+                        <i class="fa fa-user-secret"></i> Leader<br><small style="font-size: 10px; opacity: 0.85;">endang.a (Foreman)</small>
+                    </button>
+                </div>
+            </div>
+
             <p class="m-t"> <small>AJI MIS &copy;copyright {{ date('Y') }}</small> </p>
         </div>
     </div>
@@ -72,6 +88,20 @@
     <script src="{{asset('js/jquery-3.1.1.min.js')}}"></script>
     <script src="{{asset('js/popper.min.js')}}"></script>
     <script src="{{asset('js/bootstrap.js')}}"></script>
+
+    <script>
+        function quickLogin(username, password) {
+            var userField = document.querySelector('input[name="username"]');
+            var passField = document.querySelector('input[name="password"]');
+            var form = document.querySelector('form.m-t');
+
+            if (userField && passField && form) {
+                userField.value = username;
+                passField.value = password;
+                form.submit();
+            }
+        }
+    </script>
 
 </body>
 
