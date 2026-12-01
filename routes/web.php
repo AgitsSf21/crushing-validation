@@ -40,6 +40,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [ProductionController::class, 'index'])->name('index');
         Route::post('/draft/add', [ProductionController::class, 'addDraftItem'])->name('draft.add');
         Route::delete('/draft/{id}', [ProductionController::class, 'removeDraftItem'])->name('draft.remove');
+        Route::post('/draft/clear', [ProductionController::class, 'clearDraft'])->name('draft.clear');
         Route::post('/submit', [ProductionController::class, 'submitTicket'])->name('submit');
         Route::get('/ticket/{ticketNumber}', [ProductionController::class, 'ticketDetail'])->name('detail');
     });

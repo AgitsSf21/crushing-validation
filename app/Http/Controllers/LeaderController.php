@@ -89,18 +89,36 @@ class LeaderController extends Controller
     {
         $item = CrushingTransaction::findOrFail($id);
         $ticketId = $item->ticket_id;
+        $ticket = CrushingTicket::findOrFail($ticketId);
         $partNumber = $item->part_number;
         $user = Auth::user();
 
         $item->delete();
 
+        $remainingCount = $ticket->transactions()->count();
+
+        // Jika seluruh part pada tiket telah dihapus, batalkan tiket secara otomatis
+        if ($remainingCount == 0) {
+            $ticket->update([
+                'status' => 'Cancelled',
+            ]);
+
+            ActivityLog::create([
+                'ticket_id' => $ticketId,
+                'actor' => $user->username . ' (' . $user->npk . ')',
+                'activity' => 'Leader menghapus part terakhir (' . $partNumber . '). Tiket otomatis dibatalkan (Status: Cancelled).',
+            ]);
+
+            return redirect()->route('leader.index')->with('warning', 'Part terakhir (' . $partNumber . ') berhasil dihapus. Tiket ' . $ticket->ticket_number . ' otomatis dibatalkan (Cancelled) karena tidak memiliki komponen part.');
+        }
+
         ActivityLog::create([
             'ticket_id' => $ticketId,
             'actor' => $user->username . ' (' . $user->npk . ')',
-            'activity' => 'Leader menghapus Part ' . $partNumber . ' dari tiket',
+            'activity' => 'Leader menghapus Part ' . $partNumber . ' dari tiket. Sisa ' . $remainingCount . ' part.',
         ]);
 
-        return back()->with('success', 'Part ' . $partNumber . ' berhasil dihapus dari tiket.');
+        return back()->with('success', 'Part ' . $partNumber . ' berhasil dihapus dari tiket (Sisa ' . $remainingCount . ' part).');
     }
 
     public function returnToPulling(Request $request, $ticketNumber)
@@ -110,6 +128,12 @@ class LeaderController extends Controller
         ]);
 
         $ticket = CrushingTicket::with('transactions')->where('ticket_number', $ticketNumber)->firstOrFail();
+
+        // Validasi pengaman: Tiket kosong tidak dapat dikembalikan ke Pulling
+        if ($ticket->transactions->count() == 0) {
+            return back()->with('error', 'Tiket tidak dapat dikembalikan ke Pulling karena tidak memiliki item part.');
+        }
+
         $user = Auth::user();
 
         $leaderNotes = trim($request->input('leader_notes', ''));
@@ -144,7 +168,13 @@ class LeaderController extends Controller
 
     public function approve(Request $request, $ticketNumber)
     {
-        $ticket = CrushingTicket::where('ticket_number', $ticketNumber)->firstOrFail();
+        $ticket = CrushingTicket::with('transactions')->where('ticket_number', $ticketNumber)->firstOrFail();
+
+        // Validasi pengaman: Tiket kosong tidak dapat disetujui
+        if ($ticket->transactions->count() == 0) {
+            return back()->with('error', 'Tiket tidak dapat disetujui karena tidak memiliki item part.');
+        }
+
         $user = Auth::user();
 
         $ticket->update([

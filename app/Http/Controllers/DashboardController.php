@@ -16,11 +16,13 @@ class DashboardController extends Controller
         $today = Carbon::today();
 
         // 1. KPI Counts
-        $todayTicketsCount   = CrushingTicket::whereDate('created_at', $today)->count();
-        $pendingPullingCount = CrushingTicket::where('status', 'Pending Pulling')->count();
-        $needLeaderCount     = CrushingTicket::where('status', 'Need Leader Approval')->count();
-        $marisCompletedCount = CrushingTicket::where('status', 'MARIS Completed')->count();
-        $totalTicketsCount   = CrushingTicket::count();
+        $todayTicketsCount    = CrushingTicket::whereDate('created_at', $today)->count();
+        $pendingPullingCount  = CrushingTicket::where('status', 'Pending Pulling')->count();
+        $needLeaderCount      = CrushingTicket::where('status', 'Need Leader Approval')->count();
+        $approvedPullingCount = CrushingTicket::where('status', 'Approved')->count();
+        $marisCompletedCount  = CrushingTicket::where('status', 'MARIS Completed')->count();
+        $totalTicketsCount    = CrushingTicket::count();
+        $todayDateFormatted   = $today->format('Y-m-d');
 
         // 2. Scrap Metrics
         $totalPcsCrushed = CrushingTransaction::sum('quantity') ?? 0;
@@ -70,8 +72,10 @@ class DashboardController extends Controller
             'todayTicketsCount',
             'pendingPullingCount',
             'needLeaderCount',
+            'approvedPullingCount',
             'marisCompletedCount',
             'totalTicketsCount',
+            'todayDateFormatted',
             'totalPcsCrushed',
             'totalScrapCost',
             'chartDates',

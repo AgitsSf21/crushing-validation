@@ -16,6 +16,7 @@ class CrushingTransaction extends Model
         'part_number',
         'part_name',
         'quantity',
+        'uom',
         'jenis_ng',
         'source_type',
         'price',

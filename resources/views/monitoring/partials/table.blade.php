@@ -33,17 +33,32 @@
                 </td>
                 <td class="text-center align-middle" style="white-space: nowrap;">
                     @if($t->status == 'Pending Pulling')
-                        <span class="badge badge-warning font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
-                            <i class="fa fa-clock-o"></i> Pending Pulling
-                        </span>
+                        @if($t->leader_notes)
+                            <span class="badge badge-warning font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px; background-color: #f59e0b; color: #ffffff;">
+                                <i class="fa fa-reply"></i> Validasi Ulang
+                            </span>
+                            <small class="text-navy font-bold d-block mt-1" style="font-size: 10.5px;">Telah dikoreksi Leader</small>
+                        @else
+                            <span class="badge badge-warning font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
+                                <i class="fa fa-clock-o"></i> Menunggu Pulling
+                            </span>
+                            <small class="text-muted d-block mt-1" style="font-size: 10.5px;">Antrean cek fisik</small>
+                        @endif
                     @elseif($t->status == 'Need Leader Approval')
                         <span class="badge badge-danger font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
-                            <i class="fa fa-exclamation-circle"></i> Need Leader
+                            <i class="fa fa-exclamation-circle"></i> Review Leader
                         </span>
+                        <small class="text-danger font-bold d-block mt-1" style="font-size: 10.5px;">Part ditolak petugas Pulling</small>
                     @elseif($t->status == 'Approved')
                         <span class="badge badge-primary font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
-                            <i class="fa fa-check-circle"></i> Approved
+                            <i class="fa fa-check-circle"></i> Disetujui Pulling
                         </span>
+                        <small class="text-success font-bold d-block mt-1" style="font-size: 10.5px;">Verifikasi fisik selesai</small>
+                    @elseif($t->status == 'Cancelled' || $t->status == 'Dibatalkan')
+                        <span class="badge badge-secondary font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px; background-color: #64748b; color: #ffffff;">
+                            <i class="fa fa-ban"></i> Dibatalkan
+                        </span>
+                        <small class="text-muted d-block mt-1" style="font-size: 10.5px;">Dibatalkan oleh Leader</small>
                     @elseif($t->status == 'MARIS Completed')
                         <span class="badge badge-info font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
                             <i class="fa fa-file-text"></i> MARIS Completed

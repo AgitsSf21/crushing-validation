@@ -12,7 +12,7 @@
     <div class="col-lg-12">
         <div class="ibox float-e-margins">
             <div class="ibox-title">
-                <h5>Tiket: <strong class="text-navy">{{ $ticket->ticket_number }}</strong> (Line {{ $ticket->line }} / Shift {{ $ticket->shift }})</h5>
+                <h5>Tiket: <strong class="text-navy">{{ $ticket->ticket_number }}</strong> (Line {{ $ticket->line }} / Shift {{ $ticket->shift }} &bull; Class: <span class="badge badge-primary">{{ $ticket->process_class ?? 'ASSY' }}</span>)</h5>
                 <div class="ibox-tools">
                     <span class="badge badge-warning text-white text-uppercase" style="font-size: 11px;">{{ $ticket->status }}</span>
                 </div>
@@ -51,7 +51,7 @@
                                 <th class="text-center" style="vertical-align: middle;">Nama Part</th>
                                 <th class="text-center" style="vertical-align: middle; width: 110px;">Qty Fisik</th>
                                 <th class="text-center" style="vertical-align: middle; width: 120px;">Jenis NG</th>
-                                <th class="text-center" style="vertical-align: middle; width: 130px;">Bukti Foto</th>
+                                <th class="text-center" style="vertical-align: middle; width: 145px; min-width: 140px;">Bukti Foto</th>
                                 <th class="text-center" style="vertical-align: middle; min-width: 170px;">Uraian Kerusakan</th>
                                 <th class="text-center" style="vertical-align: middle; width: 150px;">Status Validasi</th>
                             </tr>
@@ -66,29 +66,45 @@
                                     <span class="badge badge-warning font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">{{ $item->jenis_ng ?? 'Standard' }}</span>
                                 </td>
                                 
-                                <!-- Kolom 1: Bukti Foto (Selaras Bentuk & Ukuran) -->
-                                <td class="text-center align-middle" style="white-space: nowrap;" id="photo-cell-{{ $item->id }}">
+                                <!-- Kolom 1: Bukti Foto (Langsung Tampil Penuh di Tabel) -->
+                                <td class="text-center align-middle" style="padding: 8px;" id="photo-cell-{{ $item->id }}">
                                     @if($item->photo_path)
-                                        <button type="button" class="btn btn-xs btn-primary font-bold" data-toggle="modal" data-target="#photoModal-{{ $item->id }}" style="border-radius: 3px; padding: 3px 8px;" title="Lihat/Ganti Foto">
-                                            <i class="fa fa-camera"></i> Foto (1)
-                                        </button>
+                                        <div class="d-inline-flex flex-column align-items-center justify-content-center">
+                                            <a href="javascript:void(0)" data-toggle="modal" data-target="#photoModal-{{ $item->id }}" title="Klik untuk lihat ukuran besar">
+                                                <img src="{{ asset('storage/' . $item->photo_path) }}" 
+                                                     alt="Bukti Foto" 
+                                                     class="img-fluid rounded" 
+                                                     style="max-width: 130px; max-height: 95px; width: auto; height: auto; object-fit: cover; border-radius: 6px; border: 1.5px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.12); cursor: pointer;">
+                                            </a>
+                                            <button type="button" class="btn btn-xs btn-default font-bold mt-1" data-toggle="modal" data-target="#photoModal-{{ $item->id }}" style="font-size: 10px; padding: 1px 7px; border: 1px solid #cbd5e1; border-radius: 3px;" title="Ganti Foto">
+                                                <i class="fa fa-camera text-navy"></i> Ganti Foto
+                                            </button>
+                                        </div>
                                     @else
-                                        <button type="button" class="btn btn-xs btn-outline btn-default" data-toggle="modal" data-target="#photoModal-{{ $item->id }}" style="border-radius: 3px; padding: 3px 8px;" title="Unggah Foto Part">
-                                            <i class="fa fa-camera text-muted"></i> + Foto
+                                        <button type="button" class="btn btn-xs btn-outline btn-default" data-toggle="modal" data-target="#photoModal-{{ $item->id }}" style="border: 2px dashed #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #64748b; font-size: 11px; display: inline-flex; flex-direction: column; align-items: center; gap: 4px;" title="Unggah Foto Part">
+                                            <i class="fa fa-camera fa-lg text-muted"></i>
+                                            <span>+ Unggah Foto</span>
                                         </button>
                                     @endif
                                 </td>
 
-                                <!-- Kolom 2: Uraian Kerusakan (Selaras Bentuk & Ukuran) -->
-                                <td class="text-center align-middle" style="white-space: nowrap;" id="desc-cell-{{ $item->id }}">
+                                <!-- Kolom 2: Uraian Kerusakan (Teks Langsung Tampil + Tombol Ubah) -->
+                                <td class="align-middle" style="min-width: 150px; max-width: 240px; padding: 8px;" id="desc-cell-{{ $item->id }}">
                                     @if($item->description)
-                                        <button type="button" class="btn btn-xs btn-info font-bold text-truncate" data-toggle="modal" data-target="#descModal-{{ $item->id }}" style="border-radius: 3px; padding: 3px 8px; max-width: 170px; vertical-align: middle;" title="{{ $item->description }} (Klik untuk ubah)">
-                                            <i class="fa fa-pencil"></i> {{ $item->description }}
-                                        </button>
+                                        <div class="d-flex align-items-center justify-content-between" style="gap: 8px; text-align: left;">
+                                            <span data-toggle="modal" data-target="#descModal-{{ $item->id }}" style="font-size: 12px; font-weight: 500; color: #1e293b; cursor: pointer; line-height: 1.4; word-break: break-word;" title="{{ $item->description }} (Klik untuk ubah)">
+                                                {{ $item->description }}
+                                            </span>
+                                            <button type="button" class="btn btn-xs btn-default font-bold flex-shrink-0" data-toggle="modal" data-target="#descModal-{{ $item->id }}" style="border: 1px solid #cbd5e1; border-radius: 3px; padding: 1px 5px; background: #ffffff; color: #1ab394; display: inline-flex; align-items: center; justify-content: center; height: 22px; width: 22px;" title="Ubah Uraian">
+                                                <i class="fa fa-pencil text-navy"></i>
+                                            </button>
+                                        </div>
                                     @else
-                                        <button type="button" class="btn btn-xs btn-outline btn-default" data-toggle="modal" data-target="#descModal-{{ $item->id }}" style="border-radius: 3px; padding: 3px 8px;" title="Tambah Catatan Kerusakan">
-                                            <i class="fa fa-pencil text-muted"></i> + Uraian
-                                        </button>
+                                        <div class="text-center">
+                                            <button type="button" class="btn btn-xs btn-outline btn-default" data-toggle="modal" data-target="#descModal-{{ $item->id }}" style="border: 1px dashed #cbd5e1; border-radius: 3px; padding: 2px 8px; color: #64748b; font-size: 11.5px;" title="Tambah Catatan Kerusakan">
+                                                <i class="fa fa-pencil text-navy mr-1"></i> + Uraian
+                                            </button>
+                                        </div>
                                     @endif
                                 </td>
 
@@ -140,30 +156,33 @@
                     <div class="p-m" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
                         <form id="pulling-main-form" action="{{ route('pulling.complete', $ticket->ticket_number) }}" method="POST">
                             @csrf
+                            <input type="hidden" name="action_type" id="pulling-action-type" value="approve">
+
                             <div class="form-group mb-3">
                                 <label class="font-bold text-navy" style="font-size: 13px;">
-                                    <i class="fa fa-commenting"></i> Pesan / Chat Alert untuk Leader (Opsional):
+                                    <i class="fa fa-commenting"></i> Catatan Verifikasi / Pesan untuk Leader (Opsional):
                                 </label>
-                                <textarea name="pulling_chat_alert" id="pulling_chat_alert" class="form-control" rows="2" placeholder="Tuliskan catatan atau kronologi untuk Leader jika ada (opsional)...">{{ old('pulling_chat_alert', $ticket->pulling_chat_alert) }}</textarea>
+                                <textarea name="pulling_chat_alert" id="pulling_chat_alert" class="form-control" rows="2" placeholder="Tuliskan catatan verifikasi atau kronologi jika ada (opsional)...">{{ old('pulling_chat_alert', $ticket->pulling_chat_alert) }}</textarea>
                                 <small class="text-muted" style="display: block; margin-top: 4px;">
-                                    <i class="fa fa-info-circle text-info"></i> Jika ada part yang ditolak atau jika kolom pesan ini diisi, tiket otomatis dikirim ke <strong>Leader Review</strong>.
+                                    <i class="fa fa-info-circle text-info"></i> Catatan ini akan tersimpan pada riwayat tiket dan dapat dibaca oleh Leader.
                                 </small>
                             </div>
 
-                            <div class="text-left" id="action-btn-wrapper">
-                                @if($hasWaiting)
-                                    <button type="button" id="btn-single-action" class="btn btn-secondary font-bold disabled" style="cursor: not-allowed;" title="Selesaikan validasi seluruh part di atas terlebih dahulu">
-                                        <i class="fa fa-clock-o"></i> Selesaikan Validasi Seluruh Part di Atas Terlebih Dahulu
-                                    </button>
-                                @elseif($hasRejected || $hasAlert)
-                                    <button type="submit" id="btn-single-action" class="btn btn-primary font-bold" onclick="return confirm('Kirim tiket ini ke Leader Review?')">
-                                        Kirim ke Leader Review
-                                    </button>
-                                @else
-                                    <button type="submit" id="btn-single-action" class="btn btn-primary font-bold" onclick="return confirm('Apakah seluruh part fisik telah selesai diperiksa dan sesuai?')">
-                                        <i class="fa fa-check-circle"></i> Selesai Verifikasi Pulling &amp; Approve
-                                    </button>
-                                @endif
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 10px;" id="action-btn-wrapper">
+                                <!-- Tombol 1: Approve (Hijau Teal) -->
+                                <button type="button" id="btn-action-approve" class="btn btn-primary font-bold px-4 py-2 {{ ($hasWaiting || $hasRejected) ? 'disabled' : '' }}" {{ ($hasWaiting || $hasRejected) ? 'disabled' : '' }} style="border-radius: 5px; {{ ($hasWaiting || $hasRejected) ? 'cursor: not-allowed;' : '' }}">
+                                    <i class="fa fa-check-circle mr-1"></i> Approve
+                                </button>
+
+                                <!-- Tombol 2: Kirim ke Leader (Kuning / Oranye) -->
+                                <button type="button" id="btn-action-leader" class="btn btn-warning font-bold px-4 py-2 {{ $hasWaiting ? 'disabled' : '' }}" {{ $hasWaiting ? 'disabled' : '' }} style="background-color: #f8ac59; border-color: #f8ac59; color: #ffffff; border-radius: 5px; {{ $hasWaiting ? 'cursor: not-allowed;' : '' }}">
+                                    <i class="fa fa-paper-plane mr-1"></i> Kirim ke Leader
+                                </button>
+
+                                <!-- Notifikasi kecil jika masih ada yang waiting -->
+                                <span id="waiting-notice" class="text-muted ml-2 font-bold" style="font-size: 12px; {{ $hasWaiting ? '' : 'display: none;' }}">
+                                    <i class="fa fa-clock-o text-warning mr-1"></i> Selesaikan validasi seluruh part di atas terlebih dahulu
+                                </span>
                             </div>
                         </form>
                     </div>
@@ -178,31 +197,33 @@
 @foreach($ticket->transactions as $item)
     <!-- 1. Modal Foto Bukti Part -->
     <div class="modal fade" id="photoModal-{{ $item->id }}" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-md">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title font-bold">
-                        <i class="fa fa-camera text-navy"></i> Bukti Foto Part: {{ $item->part_number }}
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="border-radius: 8px; overflow: hidden;">
+                <div class="modal-header d-flex justify-content-between align-items-center" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 18px;">
+                    <h5 class="modal-title font-bold" style="color: #1e293b; margin: 0; font-size: 15px;">
+                        <i class="fa fa-camera text-navy mr-1"></i> Bukti Foto Part: {{ $item->part_number }}
                     </h5>
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="font-size: 22px; color: #64748b; opacity: 0.7; margin-top: -2px;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
-                <div class="modal-body">
-                    <p class="text-muted" style="font-size: 13px; margin-bottom: 12px;">
+                <div class="modal-body" style="padding: 14px 18px;">
+                    <p class="text-muted" style="font-size: 12.5px; margin-bottom: 8px;">
                         <strong>Nama Part:</strong> {{ $item->part_name }} ({{ $item->quantity }} Pcs - {{ $item->jenis_ng ?? 'Standard' }})
                     </p>
 
                     <div id="photo-preview-box-{{ $item->id }}">
                         @if($item->photo_path)
-                            <div class="text-center p-xs mb-3" style="background: #f8fafc; border-radius: 6px;">
-                                <img src="{{ asset('storage/' . $item->photo_path) }}" alt="Bukti Foto" class="img-fluid rounded" style="max-height: 280px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-                                <div class="m-t-xs text-muted" style="font-size: 11px;">
+                            <div class="text-center p-2 mb-2" style="background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                <img src="{{ asset('storage/' . $item->photo_path) }}" alt="Bukti Foto" class="img-fluid rounded" style="max-height: 250px; width: auto; max-width: 100%; object-fit: contain; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                                <div class="m-t-xs text-muted" style="font-size: 11.5px; margin-top: 6px;">
                                     <i class="fa fa-check text-success"></i> Foto saat ini tersimpan
                                 </div>
                             </div>
                         @else
-                            <div class="text-center p-m mb-3" style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 6px;">
-                                <i class="fa fa-image fa-3x text-muted mb-2"></i>
-                                <div class="text-muted font-bold">Belum ada foto fisik yang diunggah</div>
+                            <div class="text-center p-3 mb-2" style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 6px;">
+                                <i class="fa fa-image fa-2x text-muted mb-1"></i>
+                                <div class="text-muted font-bold" style="font-size: 12px;">Belum ada foto fisik yang diunggah</div>
                                 <small class="text-muted">Silakan pilih foto atau gunakan kamera perangkat Anda</small>
                             </div>
                         @endif
@@ -211,12 +232,14 @@
                     <form action="{{ route('pulling.item.photo', $item->id) }}" method="POST" enctype="multipart/form-data" class="ajax-photo-form" data-item-id="{{ $item->id }}">
                         @csrf
                         <div class="form-group mb-2">
-                            <label class="font-bold" style="font-size: 12px;">{{ $item->photo_path ? 'Ganti dengan Foto Baru:' : 'Unggah Foto Baru:' }}</label>
-                            <input type="file" name="photo" class="form-control" accept="image/*" capture="environment" required>
+                            <label class="font-bold" style="font-size: 11.5px; margin-bottom: 4px;">{{ $item->photo_path ? 'Ganti dengan Foto Baru:' : 'Unggah Foto Baru:' }}</label>
+                            <input type="file" name="photo" class="form-control input-sm" accept="image/*" capture="environment" required>
                         </div>
-                        <div class="text-right">
-                            <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Tutup</button>
-                            <button type="submit" class="btn btn-primary btn-sm font-bold"><i class="fa fa-upload"></i> Simpan Foto</button>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button type="button" class="btn btn-default font-bold" data-dismiss="modal" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px 16px;">
+                                <i class="fa fa-arrow-left text-muted mr-1"></i> Kembali
+                            </button>
+                            <button type="submit" class="btn btn-primary font-bold" style="border-radius: 4px; padding: 6px 16px;"><i class="fa fa-upload mr-1"></i> Simpan Foto</button>
                         </div>
                     </form>
                 </div>
@@ -283,20 +306,31 @@ $(document).ready(function() {
                 var cell = $('#desc-cell-' + itemId);
                 if (desc) {
                     cell.html(`
-                        <button type="button" class="btn btn-xs btn-info font-bold text-truncate" data-toggle="modal" data-target="#descModal-${itemId}" style="border-radius: 3px; padding: 3px 8px; max-width: 170px; vertical-align: middle;" title="${desc} (Klik untuk ubah)">
-                            <i class="fa fa-pencil"></i> ${desc}
-                        </button>
+                        <div class="d-flex align-items-center justify-content-between" style="gap: 8px; text-align: left;">
+                            <span data-toggle="modal" data-target="#descModal-${itemId}" style="font-size: 12px; font-weight: 500; color: #1e293b; cursor: pointer; line-height: 1.4; word-break: break-word;" title="${desc} (Klik untuk ubah)">
+                                ${desc}
+                            </span>
+                            <button type="button" class="btn btn-xs btn-default font-bold flex-shrink-0" data-toggle="modal" data-target="#descModal-${itemId}" style="border: 1px solid #cbd5e1; border-radius: 3px; padding: 1px 5px; background: #ffffff; color: #1ab394; display: inline-flex; align-items: center; justify-content: center; height: 22px; width: 22px;" title="Ubah Uraian">
+                                <i class="fa fa-pencil text-navy"></i>
+                            </button>
+                        </div>
                     `);
                 } else {
                     cell.html(`
-                        <button type="button" class="btn btn-xs btn-outline btn-default" data-toggle="modal" data-target="#descModal-${itemId}" style="border-radius: 3px; padding: 3px 8px;" title="Tambah Catatan Kerusakan">
-                            <i class="fa fa-pencil text-muted"></i> + Uraian
-                        </button>
+                        <div class="text-center">
+                            <button type="button" class="btn btn-xs btn-outline btn-default" data-toggle="modal" data-target="#descModal-${itemId}" style="border: 1px dashed #cbd5e1; border-radius: 3px; padding: 2px 8px; color: #64748b; font-size: 11.5px;" title="Tambah Catatan Kerusakan">
+                                <i class="fa fa-pencil text-navy mr-1"></i> + Uraian
+                            </button>
+                        </div>
                     `);
                 }
 
                 if (typeof Toast !== 'undefined') {
-                    Toast.fire({ icon: 'success', title: 'Uraian part berhasil disimpan!' });
+                    Toast.fire({
+                        icon: 'success',
+                        title: 'Uraian Disimpan!',
+                        text: 'Catatan kerusakan part berhasil disimpan.'
+                    });
                 }
             },
             error: function() {
@@ -330,7 +364,11 @@ $(document).ready(function() {
                 updateBottomAction();
 
                 if (typeof Toast !== 'undefined') {
-                    Toast.fire({ icon: 'success', title: 'Status part berhasil diperbarui!' });
+                    Toast.fire({
+                        icon: 'success',
+                        title: 'Berhasil Divalidasi!',
+                        text: 'Status part berhasil diperbarui.'
+                    });
                 }
             },
             error: function() {
@@ -360,17 +398,22 @@ $(document).ready(function() {
                 submitBtn.prop('disabled', false).html('<i class="fa fa-upload"></i> Simpan Foto');
                 $('#photoModal-' + itemId).modal('hide');
 
-                $('#photo-cell-' + itemId).html(`
-                    <button type="button" class="btn btn-xs btn-primary font-bold" data-toggle="modal" data-target="#photoModal-${itemId}" title="Lihat/Ganti Foto">
-                        <i class="fa fa-camera"></i> Foto (1)
-                    </button>
-                `);
-
                 if (response.photo_url) {
+                    $('#photo-cell-' + itemId).html(`
+                        <div class="d-inline-flex flex-column align-items-center justify-content-center">
+                            <a href="javascript:void(0)" data-toggle="modal" data-target="#photoModal-${itemId}" title="Klik untuk lihat ukuran besar">
+                                <img src="${response.photo_url}" alt="Bukti Foto" class="img-fluid rounded" style="max-width: 130px; max-height: 95px; width: auto; height: auto; object-fit: cover; border-radius: 6px; border: 1.5px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.12); cursor: pointer;">
+                            </a>
+                            <button type="button" class="btn btn-xs btn-default font-bold mt-1" data-toggle="modal" data-target="#photoModal-${itemId}" style="font-size: 10px; padding: 1px 7px; border: 1px solid #cbd5e1; border-radius: 3px;" title="Ganti Foto">
+                                <i class="fa fa-camera text-navy"></i> Ganti Foto
+                            </button>
+                        </div>
+                    `);
+
                     $('#photo-preview-box-' + itemId).html(`
-                        <div class="text-center p-xs mb-3" style="background: #f8fafc; border-radius: 6px;">
-                            <img src="${response.photo_url}" alt="Bukti Foto" class="img-fluid rounded" style="max-height: 280px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-                            <div class="m-t-xs text-muted" style="font-size: 11px;">
+                        <div class="text-center p-2 mb-2" style="background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <img src="${response.photo_url}" alt="Bukti Foto" class="img-fluid rounded" style="max-height: 250px; width: auto; max-width: 100%; object-fit: contain; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <div class="m-t-xs text-muted" style="font-size: 11.5px; margin-top: 6px;">
                                 <i class="fa fa-check text-success"></i> Foto saat ini tersimpan
                             </div>
                         </div>
@@ -378,7 +421,11 @@ $(document).ready(function() {
                 }
 
                 if (typeof Toast !== 'undefined') {
-                    Toast.fire({ icon: 'success', title: 'Foto bukti part berhasil diunggah!' });
+                    Toast.fire({
+                        icon: 'success',
+                        title: 'Foto Berhasil Diunggah!',
+                        text: 'Foto bukti fisik part telah tersimpan.'
+                    });
                 }
             },
             error: function() {
@@ -391,39 +438,154 @@ $(document).ready(function() {
     function updateBottomAction() {
         var hasRejected = $('[id^="status-cell-"] .badge-danger').length > 0;
         var hasWaiting = $('[id^="status-cell-"] .ajax-validate-form').length > 0;
-        var chatAlert = $.trim($('#pulling_chat_alert').val());
-        var btn = $('#btn-single-action');
+        
+        var btnApprove = $('#btn-action-approve');
+        var btnLeader = $('#btn-action-leader');
+        var waitingNotice = $('#waiting-notice');
 
         if (hasWaiting) {
-            btn.prop('disabled', true)
-               .removeClass('btn-primary')
-               .addClass('btn-secondary disabled')
-               .css('cursor', 'not-allowed')
-               .attr('type', 'button')
-               .removeAttr('onclick')
-               .html('<i class="fa fa-clock-o"></i> Selesaikan Validasi Seluruh Part di Atas Terlebih Dahulu');
-        } else if (hasRejected || chatAlert.length > 0) {
-            btn.prop('disabled', false)
-               .removeClass('btn-secondary disabled')
-               .addClass('btn-primary font-bold')
-               .css('cursor', 'pointer')
-               .attr('type', 'submit')
-               .attr('onclick', "return confirm('Kirim tiket ini ke Leader Review?')")
-               .html('Kirim ke Leader Review');
+            btnApprove.prop('disabled', true).addClass('disabled').css('cursor', 'not-allowed');
+            btnLeader.prop('disabled', true).addClass('disabled').css('cursor', 'not-allowed');
+            waitingNotice.show();
         } else {
-            btn.prop('disabled', false)
-               .removeClass('btn-secondary disabled')
-               .addClass('btn-primary font-bold')
-               .css('cursor', 'pointer')
-               .attr('type', 'submit')
-               .attr('onclick', "return confirm('Apakah seluruh part fisik telah selesai diperiksa dan sesuai?')")
-               .html('<i class="fa fa-check-circle"></i> Selesai Verifikasi Pulling &amp; Approve');
+            waitingNotice.hide();
+            // Tombol Kirim ke Leader selalu dapat digunakan jika semua part telah diperiksa
+            btnLeader.prop('disabled', false).removeClass('disabled').css('cursor', 'pointer');
+
+            // Tombol Approve hanya aktif jika tidak ada part yang ditolak
+            if (hasRejected) {
+                btnApprove.prop('disabled', true).addClass('disabled').css('cursor', 'not-allowed')
+                          .attr('title', 'Tidak dapat di-approve karena terdapat part yang ditolak');
+            } else {
+                btnApprove.prop('disabled', false).removeClass('disabled').css('cursor', 'pointer')
+                          .removeAttr('title');
+            }
         }
     }
 
-    // Listener interaktif saat operator mengetik di kolom pesan
-    $('#pulling_chat_alert').on('input keyup change', function() {
-        updateBottomAction();
+    // Tombol 1: Approve
+    $('#btn-action-approve').on('click', function(e) {
+        e.preventDefault();
+        var hasWaiting = $('[id^="status-cell-"] .ajax-validate-form').length > 0;
+        var hasRejected = $('[id^="status-cell-"] .badge-danger').length > 0;
+
+        if (hasWaiting) {
+            Swal.fire({
+                title: 'Validasi Belum Selesai',
+                text: 'Mohon selesaikan validasi status seluruh item part di atas terlebih dahulu (Sesuai / Tolak).',
+                icon: 'warning',
+                confirmButtonColor: '#f8ac59',
+                confirmButtonText: 'Mengerti',
+                customClass: { confirmButton: 'btn btn-warning px-4 py-2 font-bold' },
+                buttonsStyling: false
+            });
+            return;
+        }
+
+        if (hasRejected) {
+            Swal.fire({
+                title: 'Terdapat Part Ditolak',
+                text: 'Tiket tidak dapat di-approve langsung karena ada part yang ditolak. Silakan gunakan tombol Kirim ke Leader.',
+                icon: 'error',
+                confirmButtonColor: '#ed5565',
+                confirmButtonText: 'Mengerti',
+                customClass: { confirmButton: 'btn btn-danger px-4 py-2 font-bold' },
+                buttonsStyling: false
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Konfirmasi Approve Tiket',
+            html: `Apakah seluruh part fisik pada tiket <b>{{ $ticket->ticket_number }}</b> telah selesai diperiksa dan <b>sesuai</b>?<br><br><span class="badge badge-primary px-3 py-2" style="font-size: 13px;"><i class="fa fa-check-circle"></i> Status: Disetujui (Approved) &amp; Siap ke MARIS</span>`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#1ab394',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="fa fa-check-circle"></i> Ya, Approve',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            focusCancel: true,
+            customClass: {
+                confirmButton: 'btn btn-primary px-4 py-2 font-bold',
+                cancelButton: 'btn btn-default px-4 py-2 font-bold ml-2'
+            },
+            buttonsStyling: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $('#pulling-action-type').val('approve');
+                $('#btn-action-approve').prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-1"></i> Memproses...');
+                $('#btn-action-leader').prop('disabled', true);
+                Swal.fire({
+                    title: 'Menyimpan Approval...',
+                    text: 'Mohon tunggu sebentar, tiket sedang disetujui.',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => { Swal.showLoading(); }
+                });
+                $('#pulling-main-form')[0].submit();
+            }
+        });
+    });
+
+    // Tombol 2: Kirim ke Leader
+    $('#btn-action-leader').on('click', function(e) {
+        e.preventDefault();
+        var hasWaiting = $('[id^="status-cell-"] .ajax-validate-form').length > 0;
+        var hasRejected = $('[id^="status-cell-"] .badge-danger').length > 0;
+        var chatAlert = $.trim($('#pulling_chat_alert').val());
+
+        if (hasWaiting) {
+            Swal.fire({
+                title: 'Validasi Belum Selesai',
+                text: 'Mohon selesaikan validasi status seluruh item part di atas terlebih dahulu (Sesuai / Tolak).',
+                icon: 'warning',
+                confirmButtonColor: '#f8ac59',
+                confirmButtonText: 'Mengerti',
+                customClass: { confirmButton: 'btn btn-warning px-4 py-2 font-bold' },
+                buttonsStyling: false
+            });
+            return;
+        }
+
+        var reason = hasRejected ? 'Terdapat part yang <b>ditolak</b>' : 'Eskalasi verifikasi ke Leader Review';
+        if (chatAlert) {
+            reason += `<br><small class="text-muted">Pesan: "${chatAlert}"</small>`;
+        }
+
+        Swal.fire({
+            title: 'Kirim ke Leader Review?',
+            html: `${reason}<br><br>Tiket <b>{{ $ticket->ticket_number }}</b> akan dikirimkan ke antrean <b>Leader Review</b>.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#f8ac59',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="fa fa-paper-plane"></i> Ya, Kirim ke Leader',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            focusCancel: true,
+            customClass: {
+                confirmButton: 'btn btn-warning px-4 py-2 font-bold',
+                cancelButton: 'btn btn-default px-4 py-2 font-bold ml-2'
+            },
+            buttonsStyling: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $('#pulling-action-type').val('leader');
+                $('#btn-action-leader').prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-1"></i> Mengirim...');
+                $('#btn-action-approve').prop('disabled', true);
+                Swal.fire({
+                    title: 'Mengirim Tiket...',
+                    text: 'Mohon tunggu sebentar, tiket sedang dialihkan ke Leader Review.',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => { Swal.showLoading(); }
+                });
+                $('#pulling-main-form')[0].submit();
+            }
+        });
     });
 });
 </script>

@@ -23,7 +23,7 @@
                 <div class="row m-b-md">
                     <div class="col-md-6">
                         <p class="m-b-xs">Nomor Tiket: <strong class="text-navy font-bold" style="font-size: 16px;">{{ $ticket->ticket_number }}</strong></p>
-                        <p class="m-b-xs">Line / Shift: <strong>Line {{ $ticket->line }} / Shift {{ $ticket->shift }}</strong></p>
+                        <p class="m-b-xs">Line / Shift / Class: <strong>Line {{ $ticket->line }} / Shift {{ $ticket->shift }} &bull; <span class="badge badge-primary">{{ $ticket->process_class ?? 'ASSY' }}</span></strong></p>
                         <p class="m-b-xs">Waktu Dibuat: <strong>{{ $ticket->created_at->format('d M Y, H:i') }}</strong></p>
                     </div>
                     <div class="col-md-6 text-md-right">

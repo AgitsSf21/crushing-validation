@@ -192,16 +192,17 @@ class PullingController extends Controller
             return back()->with('error', 'Masih ada ' . $unvalidated . ' part yang belum divalidasi.');
         }
 
+        $actionType = $request->input('action_type', 'approve');
         $chatAlert = trim($request->input('pulling_chat_alert', ''));
         $hasRejected = $ticket->transactions->where('validation_status', 'Rejected')->count() > 0;
 
-        // Jika terdapat part yang Ditolak ATAU jika operator menyertakan Pesan/Catatan untuk Leader
-        if ($hasRejected || !empty($chatAlert)) {
+        // Jika aksi adalah Kirim ke Leader ATAU terdapat part yang Ditolak
+        if ($actionType === 'leader' || $hasRejected) {
             $rejectedCount = $ticket->transactions->where('validation_status', 'Rejected')->count();
             if ($rejectedCount > 0) {
                 $reason = 'Terdapat ' . $rejectedCount . ' part fisik yang ditolak saat verifikasi pulling.';
             } else {
-                $reason = 'Catatan eskalasi verifikasi pulling dari operator.';
+                $reason = 'Eskalasi verifikasi pulling dari operator.';
             }
 
             $ticket->update([
@@ -215,25 +216,25 @@ class PullingController extends Controller
             ActivityLog::create([
                 'ticket_id' => $ticket->id,
                 'actor' => $user->username . ' (' . $user->npk . ')',
-                'activity' => 'Eskalasi ke Leader Review: ' . $reason . (!empty($chatAlert) ? ' | Chat Alert: ' . $chatAlert : ''),
+                'activity' => 'Eskalasi ke Leader Review: ' . $reason . (!empty($chatAlert) ? ' | Catatan: ' . $chatAlert : ''),
             ]);
 
             return redirect()->route('pulling.index')->with('warning', 'Tiket ' . $ticketNumber . ' berhasil dikirim ke Leader Review.');
         }
 
-        // Jika semua part Sesuai dan tidak ada catatan eskalasi -> Selesai & Approve langsung
+        // Aksi adalah Approve (Semua part Sesuai)
         $ticket->update([
             'status' => 'Approved',
             'approved_at' => Carbon::now(),
             'approved_by' => $user->username . ' (' . $user->npk . ')',
             'need_leader_reason' => null,
-            'pulling_chat_alert' => null,
+            'pulling_chat_alert' => $chatAlert ?: null,
         ]);
 
         ActivityLog::create([
             'ticket_id' => $ticket->id,
             'actor' => $user->username . ' (' . $user->npk . ')',
-            'activity' => 'Pulling selesai dan disetujui (Status: Approved)',
+            'activity' => 'Pulling selesai dan disetujui (Status: Approved)' . (!empty($chatAlert) ? ' | Catatan: ' . $chatAlert : ''),
         ]);
 
         return redirect()->route('pulling.index')->with('success', 'Tiket ' . $ticketNumber . ' selesai divalidasi dan disetujui.');

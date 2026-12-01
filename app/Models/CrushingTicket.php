@@ -12,6 +12,7 @@ class CrushingTicket extends Model
         'ticket_number',
         'line',
         'shift',
+        'process_class',
         'status',
         'need_leader_reason',
         'leader_notes',

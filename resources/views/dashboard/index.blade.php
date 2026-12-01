@@ -6,31 +6,34 @@
 @section('content')
 <style>
     /* Dynamic Inspinia Card Hover & Micro-interactions */
+    .dashboard-stat-link {
+        display: block;
+        text-decoration: none !important;
+        color: inherit !important;
+        margin-bottom: 20px;
+    }
     .dashboard-stat-card {
         background: #ffffff;
         border: 1px solid #e7eaec;
         border-radius: 8px;
-        transition: transform 0.22s ease, box-shadow 0.22s ease;
-        margin-bottom: 20px;
+        transition: transform 0.22s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.22s cubic-bezier(0.165, 0.84, 0.44, 1), border-color 0.22s ease;
         overflow: hidden;
+        position: relative;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+        cursor: pointer;
     }
-    .dashboard-stat-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+    .dashboard-stat-link:hover .dashboard-stat-card {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
     }
-    .dashboard-stat-card.card-accent-teal {
-        border-top: 3px solid #1ab394;
-    }
-    .dashboard-stat-card.card-accent-warning {
-        border-top: 3px solid #f8ac59;
-    }
-    .dashboard-stat-card.card-accent-danger {
-        border-top: 3px solid #ed5565;
-    }
-    .dashboard-stat-card.card-accent-info {
-        border-top: 3px solid #23c6c8;
-    }
+    
+    /* Top Accent Line */
+    .dashboard-stat-card.card-accent-teal { border-top: 3.5px solid #1ab394; }
+    .dashboard-stat-card.card-accent-warning { border-top: 3.5px solid #f8ac59; }
+    .dashboard-stat-card.card-accent-danger { border-top: 3.5px solid #ed5565; }
+    .dashboard-stat-card.card-accent-primary { border-top: 3.5px solid #2563eb; }
 
+    /* Circular Icons */
     .icon-circle-bg {
         width: 46px;
         height: 46px;
@@ -38,6 +41,10 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        transition: transform 0.25s ease;
+    }
+    .dashboard-stat-link:hover .icon-circle-bg {
+        transform: scale(1.12) rotate(4deg);
     }
     .icon-circle-teal {
         background: rgba(26, 179, 148, 0.12);
@@ -51,146 +58,212 @@
         background: rgba(237, 85, 101, 0.12);
         color: #ed5565;
     }
-    .icon-circle-info {
-        background: rgba(35, 198, 200, 0.14);
-        color: #23c6c8;
+    .icon-circle-primary {
+        background: rgba(37, 99, 235, 0.12);
+        color: #2563eb;
+    }
+
+    /* Interactive Card Footer */
+    .stat-card-footer {
+        padding: 8px 18px;
+        background: #fafbfc;
+        border-top: 1px solid #f1f5f9;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        transition: all 0.2s ease;
+    }
+    .stat-card-footer i.card-arrow {
+        transition: transform 0.2s ease;
+    }
+    .dashboard-stat-link:hover .stat-card-footer {
+        background: #f8fafc;
+        color: #0f172a;
+    }
+    .dashboard-stat-link:hover .stat-card-footer i.card-arrow {
+        transform: translateX(4px);
+    }
+    .dashboard-stat-link:hover .card-accent-teal .stat-card-footer { color: #1ab394; }
+    .dashboard-stat-link:hover .card-accent-warning .stat-card-footer { color: #ea580c; }
+    .dashboard-stat-link:hover .card-accent-danger .stat-card-footer { color: #dc2626; }
+    .dashboard-stat-link:hover .card-accent-primary .stat-card-footer { color: #2563eb; }
+
+    /* Header Table Action Buttons (Rapi, Proporsional & Presisi) */
+    .dashboard-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 13px;
+        font-size: 11.5px;
+        font-weight: 600;
+        border-radius: 5px;
+        text-decoration: none !important;
+        transition: all 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        line-height: 1;
+        white-space: nowrap;
+    }
+    .dashboard-action-btn i {
+        font-size: 11.5px;
+    }
+    /* Tombol Orange: Buat E-Ticket Baru */
+    .btn-action-orange {
+        background: #f8ac59 !important;
+        border: 1px solid #e09b4c !important;
+        color: #ffffff !important;
+    }
+    .btn-action-orange i {
+        color: #ffffff !important;
+    }
+    .btn-action-orange:hover {
+        background: #e09b4c !important;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(248, 172, 89, 0.35);
+        color: #ffffff !important;
+    }
+    /* Tombol Teal: Lihat Semua Tiket */
+    .btn-action-teal {
+        background: #1ab394 !important;
+        border: 1px solid #16987e !important;
+        color: #ffffff !important;
+    }
+    .btn-action-teal i {
+        color: #ffffff !important;
+    }
+    .btn-action-teal:hover {
+        background: #16987e !important;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(26, 179, 148, 0.35);
+        color: #ffffff !important;
     }
 </style>
 
-<!-- Welcome Banner (Format Asli Tanpa Emoji) -->
-<div class="row">
-    <div class="col-lg-12">
-        <div class="ibox float-e-margins" style="margin-bottom: 20px;">
-            <div class="ibox-content" style="background: linear-gradient(135deg, #1ab394 0%, #178a72 100%); color: #ffffff; border-radius: 8px; padding: 22px 28px; box-shadow: 0 4px 15px rgba(26, 179, 148, 0.2); position: relative; overflow: hidden;">
-                <!-- Subtle Watermark Icon Background -->
-                <i class="fa fa-cubes" style="position: absolute; right: 260px; bottom: -20px; font-size: 130px; opacity: 0.08; pointer-events: none;"></i>
-
-                <div class="row align-items-center">
-                    <div class="col-md-8">
-                        <div class="d-flex align-items-center mb-1">
-                            <h2 class="font-bold m-b-none" style="letter-spacing: -0.2px; font-size: 24px; color: #ffffff;">
-                                <i class="fa fa-user-circle m-r-xs" style="opacity: 0.9;"></i> Hallo, {{ auth()->user()->nickname ?? auth()->user()->full_name }}!
-                            </h2>
-                        </div>
-                        <p class="m-b-none" style="opacity: 0.95; font-size: 13px; margin-top: 6px;">
-                            <span class="m-r-md"><i class="fa fa-id-badge m-r-xs"></i> NPK: <strong style="color: #ffffff;">{{ auth()->user()->npk }}</strong></span>
-                            <span class="m-r-md"><i class="fa fa-shield m-r-xs"></i> Role: <span class="badge badge-light text-uppercase font-bold" style="color: #178a72; background: #ffffff;">{{ auth()->user()->role }}</span></span>
-                            <span><i class="fa fa-check-circle text-white m-r-xs"></i> Status Sistem: <span class="badge badge-success font-bold" style="background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); color: #ffffff;">Online &amp; Aktif</span></span>
-                        </p>
-                    </div>
-                    <div class="col-md-4 text-md-right mt-3 mt-md-0">
-                        @if(auth()->user()->hasAnyRole(['operator', 'admin', 'leader']))
-                        <a href="{{ route('production.index') }}" class="btn btn-warning font-bold shadow-sm" style="background: #f8ac59; border-color: #f8ac59; color: #ffffff; padding: 9px 20px; border-radius: 6px; font-size: 13px;">
-                            <i class="fa fa-plus-circle m-r-xs"></i> Buat E-Ticket Baru
-                        </a>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- 4 Kartu Metrik (Format Sesuai Tampilan Asli, Desain Dinamis & Rapi) -->
+<!-- 4 Kartu Metrik (Format Sesuai Monitoring Tiket, Dinamis & Interaktif) -->
 <div class="row">
     <!-- Kartu 1: Tiket Hari Ini -->
     <div class="col-lg-3 col-sm-6">
-        <div class="dashboard-stat-card card-accent-teal">
-            <div class="p-3" style="padding: 18px 20px;">
-                <div class="d-flex justify-content-between align-items-center m-b-xs">
-                    <span style="font-size: 13px; font-weight: 700; color: #495057;">Tiket Hari Ini</span>
-                    <span class="badge" style="background: #e6f7f4; color: #1ab394; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px;">Hari Ini</span>
+        <a href="{{ route('monitoring.index', ['date_from' => $todayDateFormatted ?? date('Y-m-d'), 'date_to' => $todayDateFormatted ?? date('Y-m-d')]) }}" class="dashboard-stat-link" title="Klik untuk filter tiket hari ini di Monitoring">
+            <div class="dashboard-stat-card card-accent-teal">
+                <div class="p-3" style="padding: 18px 20px 14px 20px;">
+                    <div class="d-flex justify-content-between align-items-center m-b-xs">
+                        <span style="font-size: 13px; font-weight: 700; color: #495057;">Tiket Hari Ini</span>
+                        <span class="badge" style="background: #e6f7f4; color: #1ab394; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px;">Hari Ini</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <div>
+                            <div class="stat-number count-up" data-target="{{ $todayTicketsCount }}" style="font-size: 34px; font-weight: 700; color: #1ab394; line-height: 1.1;">
+                                {{ $todayTicketsCount }}
+                            </div>
+                            <div style="font-size: 11.5px; color: #888888; margin-top: 4px;">
+                                Total tiket dibuat hari ini
+                            </div>
+                        </div>
+                        <div class="icon-circle-bg icon-circle-teal">
+                            <i class="fa fa-calendar-check-o fa-lg"></i>
+                        </div>
+                    </div>
                 </div>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <div>
-                        <div style="font-size: 34px; font-weight: 700; color: #1ab394; line-height: 1.1;">
-                            {{ $todayTicketsCount }}
-                        </div>
-                        <div style="font-size: 11.5px; color: #888888; margin-top: 4px;">
-                            Total tiket dibuat hari ini
-                        </div>
-                    </div>
-                    <div class="icon-circle-bg icon-circle-teal">
-                        <i class="fa fa-calendar-check-o fa-lg"></i>
-                    </div>
+                <div class="stat-card-footer d-flex justify-content-between align-items-center">
+                    <span>Lihat tiket hari ini</span>
+                    <i class="fa fa-arrow-circle-right card-arrow"></i>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 
-    <!-- Kartu 2: Pending Pulling -->
+    <!-- Kartu 2: Menunggu Pulling -->
     <div class="col-lg-3 col-sm-6">
-        <div class="dashboard-stat-card card-accent-warning">
-            <div class="p-3" style="padding: 18px 20px;">
-                <div class="d-flex justify-content-between align-items-center m-b-xs">
-                    <span style="font-size: 13px; font-weight: 700; color: #495057;">Pending Pulling</span>
-                    <span class="badge" style="background: #fef7ed; color: #ea580c; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px;">Menunggu</span>
+        <a href="{{ route('monitoring.index', ['status' => 'Pending Pulling']) }}" class="dashboard-stat-link" title="Klik untuk filter tiket Menunggu Pulling di Monitoring">
+            <div class="dashboard-stat-card card-accent-warning">
+                <div class="p-3" style="padding: 18px 20px 14px 20px;">
+                    <div class="d-flex justify-content-between align-items-center m-b-xs">
+                        <span style="font-size: 13px; font-weight: 700; color: #495057;">Menunggu Pulling</span>
+                        <span class="badge" style="background: #fef7ed; color: #ea580c; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px;">Antrean Cek</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <div>
+                            <div class="stat-number count-up" data-target="{{ $pendingPullingCount }}" style="font-size: 34px; font-weight: 700; color: #f8ac59; line-height: 1.1;">
+                                {{ $pendingPullingCount }}
+                            </div>
+                            <div style="font-size: 11.5px; color: #888888; margin-top: 4px;">
+                                Menunggu validasi fisik pulling
+                            </div>
+                        </div>
+                        <div class="icon-circle-bg icon-circle-warning">
+                            <i class="fa fa-clock-o fa-lg"></i>
+                        </div>
+                    </div>
                 </div>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <div>
-                        <div style="font-size: 34px; font-weight: 700; color: #f8ac59; line-height: 1.1;">
-                            {{ $pendingPullingCount }}
-                        </div>
-                        <div style="font-size: 11.5px; color: #888888; margin-top: 4px;">
-                            Menunggu validasi fisik pulling
-                        </div>
-                    </div>
-                    <div class="icon-circle-bg icon-circle-warning">
-                        <i class="fa fa-hourglass-half fa-lg"></i>
-                    </div>
+                <div class="stat-card-footer d-flex justify-content-between align-items-center">
+                    <span>Lihat antrean pulling</span>
+                    <i class="fa fa-arrow-circle-right card-arrow"></i>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 
-    <!-- Kartu 3: Need Leader -->
+    <!-- Kartu 3: Review Leader -->
     <div class="col-lg-3 col-sm-6">
-        <div class="dashboard-stat-card card-accent-danger">
-            <div class="p-3" style="padding: 18px 20px;">
-                <div class="d-flex justify-content-between align-items-center m-b-xs">
-                    <span style="font-size: 13px; font-weight: 700; color: #495057;">Need Leader</span>
-                    <span class="badge" style="background: #fef2f2; color: #dc2626; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px;">Eskalasi</span>
+        <a href="{{ route('monitoring.index', ['status' => 'Need Leader Approval']) }}" class="dashboard-stat-link" title="Klik untuk filter tiket Review Leader di Monitoring">
+            <div class="dashboard-stat-card card-accent-danger">
+                <div class="p-3" style="padding: 18px 20px 14px 20px;">
+                    <div class="d-flex justify-content-between align-items-center m-b-xs">
+                        <span style="font-size: 13px; font-weight: 700; color: #495057;">Review Leader</span>
+                        <span class="badge" style="background: #fef2f2; color: #dc2626; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px;">Part Ditolak</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <div>
+                            <div class="stat-number count-up" data-target="{{ $needLeaderCount }}" style="font-size: 34px; font-weight: 700; color: #ed5565; line-height: 1.1;">
+                                {{ $needLeaderCount }}
+                            </div>
+                            <div style="font-size: 11.5px; color: #888888; margin-top: 4px;">
+                                Part ditolak petugas pulling
+                            </div>
+                        </div>
+                        <div class="icon-circle-bg icon-circle-danger">
+                            <i class="fa fa-exclamation-circle fa-lg"></i>
+                        </div>
+                    </div>
                 </div>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <div>
-                        <div style="font-size: 34px; font-weight: 700; color: #ed5565; line-height: 1.1;">
-                            {{ $needLeaderCount }}
-                        </div>
-                        <div style="font-size: 11.5px; color: #888888; margin-top: 4px;">
-                            Memerlukan approval leader
-                        </div>
-                    </div>
-                    <div class="icon-circle-bg icon-circle-danger">
-                        <i class="fa fa-exclamation-triangle fa-lg"></i>
-                    </div>
+                <div class="stat-card-footer d-flex justify-content-between align-items-center">
+                    <span>Lihat tiket review leader</span>
+                    <i class="fa fa-arrow-circle-right card-arrow"></i>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 
-    <!-- Kartu 4: MARIS Selesai -->
+    <!-- Kartu 4: Disetujui Pulling -->
     <div class="col-lg-3 col-sm-6">
-        <div class="dashboard-stat-card card-accent-info">
-            <div class="p-3" style="padding: 18px 20px;">
-                <div class="d-flex justify-content-between align-items-center m-b-xs">
-                    <span style="font-size: 13px; font-weight: 700; color: #495057;">MARIS Selesai</span>
-                    <span class="badge" style="background: #ecfeff; color: #0891b2; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px;">Selesai</span>
+        <a href="{{ route('monitoring.index', ['status' => 'Approved']) }}" class="dashboard-stat-link" title="Klik untuk filter tiket Disetujui Pulling di Monitoring">
+            <div class="dashboard-stat-card card-accent-primary">
+                <div class="p-3" style="padding: 18px 20px 14px 20px;">
+                    <div class="d-flex justify-content-between align-items-center m-b-xs">
+                        <span style="font-size: 13px; font-weight: 700; color: #495057;">Disetujui Pulling</span>
+                        <span class="badge" style="background: #eff6ff; color: #2563eb; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px;">Selesai</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <div>
+                            <div class="stat-number count-up" data-target="{{ $approvedPullingCount }}" style="font-size: 34px; font-weight: 700; color: #2563eb; line-height: 1.1;">
+                                {{ $approvedPullingCount }}
+                            </div>
+                            <div style="font-size: 11.5px; color: #888888; margin-top: 4px;">
+                                Verifikasi fisik telah disetujui
+                            </div>
+                        </div>
+                        <div class="icon-circle-bg icon-circle-primary">
+                            <i class="fa fa-check-circle fa-lg"></i>
+                        </div>
+                    </div>
                 </div>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <div>
-                        <div style="font-size: 34px; font-weight: 700; color: #23c6c8; line-height: 1.1;">
-                            {{ $marisCompletedCount }}
-                        </div>
-                        <div style="font-size: 11.5px; color: #888888; margin-top: 4px;">
-                            Sudah diinput nomor MARIS
-                        </div>
-                    </div>
-                    <div class="icon-circle-bg icon-circle-info">
-                        <i class="fa fa-check-circle-o fa-lg"></i>
-                    </div>
+                <div class="stat-card-footer d-flex justify-content-between align-items-center">
+                    <span>Lihat tiket disetujui</span>
+                    <i class="fa fa-arrow-circle-right card-arrow"></i>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 </div>
 
@@ -198,13 +271,20 @@
 <div class="row">
     <div class="col-lg-12">
         <div class="ibox float-e-margins" style="border: 1px solid #e7eaec; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-            <div class="ibox-title" style="border-radius: 8px 8px 0 0; padding: 16px 22px; border-bottom: 1px solid #edf2f7; background: #ffffff;">
-                <h5 style="font-size: 15px; font-weight: 700; color: #2f4050; margin: 0;">
-                    10 Tiket Terbaru
+            <div class="ibox-title d-flex justify-content-between align-items-center" style="border-radius: 8px 8px 0 0; padding: 14px 22px; border-bottom: 1px solid #edf2f7; background: #ffffff;">
+                <h5 style="font-size: 15px; font-weight: 700; color: #2f4050; margin: 0; display: inline-flex; align-items: center;">
+                    <i class="fa fa-history text-navy mr-2" style="font-size: 16px;"></i> 10 Tiket Terbaru
                 </h5>
-                <div class="ibox-tools">
-                    <a href="{{ route('monitoring.index') }}" class="btn btn-xs btn-primary font-bold" style="background: #1ab394; border-color: #1ab394; padding: 5px 14px; border-radius: 4px; font-size: 12px;">
-                        <i class="fa fa-list m-r-xs"></i> Lihat Semua Tiket
+                <div style="display: inline-flex; align-items: center; gap: 8px;">
+                    @if(auth()->user()->hasAnyRole(['operator', 'admin', 'leader']))
+                    <a href="{{ route('production.index') }}" class="dashboard-action-btn btn-action-orange" title="Buat E-Ticket Baru">
+                        <i class="fa fa-plus-circle"></i>
+                        <span>Buat E-Ticket Baru</span>
+                    </a>
+                    @endif
+                    <a href="{{ route('monitoring.index') }}" class="dashboard-action-btn btn-action-teal" title="Lihat Semua Tiket di Monitoring">
+                        <i class="fa fa-list"></i>
+                        <span>Lihat Semua Tiket</span>
                     </a>
                 </div>
             </div>
@@ -243,15 +323,40 @@
                                 </td>
                                 <td style="padding: 14px 15px;">
                                     @if($t->status == 'Pending Pulling')
-                                        <span class="badge" style="background: #fef7ed; color: #ea580c; border: 1px solid #fed7aa; padding: 5px 9px; font-weight: 700; border-radius: 4px;">Pending Pulling</span>
+                                        @if($t->leader_notes)
+                                            <span class="badge badge-warning font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px; background-color: #f59e0b; color: #ffffff;">
+                                                <i class="fa fa-reply"></i> Validasi Ulang
+                                            </span>
+                                            <small class="text-navy font-bold d-block mt-1" style="font-size: 10.5px;">Telah dikoreksi Leader</small>
+                                        @else
+                                            <span class="badge badge-warning font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
+                                                <i class="fa fa-clock-o"></i> Menunggu Pulling
+                                            </span>
+                                            <small class="text-muted d-block mt-1" style="font-size: 10.5px;">Antrean cek fisik</small>
+                                        @endif
                                     @elseif($t->status == 'Need Leader Approval')
-                                        <span class="badge" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 5px 9px; font-weight: 700; border-radius: 4px;">Need Leader</span>
+                                        <span class="badge badge-danger font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
+                                            <i class="fa fa-exclamation-circle"></i> Review Leader
+                                        </span>
+                                        <small class="text-danger font-bold d-block mt-1" style="font-size: 10.5px;">Part ditolak petugas Pulling</small>
                                     @elseif($t->status == 'Approved')
-                                        <span class="badge" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 5px 9px; font-weight: 700; border-radius: 4px;">Approved</span>
+                                        <span class="badge badge-primary font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
+                                            <i class="fa fa-check-circle"></i> Disetujui Pulling
+                                        </span>
+                                        <small class="text-success font-bold d-block mt-1" style="font-size: 10.5px;">Verifikasi fisik selesai</small>
+                                    @elseif($t->status == 'Cancelled' || $t->status == 'Dibatalkan')
+                                        <span class="badge badge-secondary font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px; background-color: #64748b; color: #ffffff;">
+                                            <i class="fa fa-ban"></i> Dibatalkan
+                                        </span>
+                                        <small class="text-muted d-block mt-1" style="font-size: 10.5px;">Dibatalkan oleh Leader</small>
                                     @elseif($t->status == 'MARIS Completed')
-                                        <span class="badge" style="background: #ecfeff; color: #0891b2; border: 1px solid #a5f3fc; padding: 5px 9px; font-weight: 700; border-radius: 4px;">MARIS Completed</span>
+                                        <span class="badge badge-info font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
+                                            <i class="fa fa-file-text"></i> MARIS Completed
+                                        </span>
                                     @else
-                                        <span class="badge" style="background: #f1f5f9; color: #475569; padding: 5px 9px; border-radius: 4px;">{{ $t->status }}</span>
+                                        <span class="badge badge-secondary font-bold" style="font-size: 11px; padding: 4px 8px; border-radius: 3px;">
+                                            {{ $t->status }}
+                                        </span>
                                     @endif
                                 </td>
                                 <td class="text-right" style="padding: 14px 22px;">
@@ -276,3 +381,27 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    // Dynamic count-up micro-animation on page load
+    $('.count-up').each(function () {
+        var $this = $(this);
+        var target = parseInt($this.attr('data-target'), 10);
+        if (isNaN(target) || target <= 0) return;
+
+        $({ Counter: 0 }).animate({ Counter: target }, {
+            duration: 650,
+            easing: 'swing',
+            step: function () {
+                $this.text(Math.ceil(this.Counter));
+            },
+            complete: function() {
+                $this.text(target);
+            }
+        });
+    });
+});
+</script>
+@endpush

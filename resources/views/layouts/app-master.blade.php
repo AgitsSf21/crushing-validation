@@ -20,9 +20,8 @@
 
     @stack('styles')
     <style>
-        /* Global UI Scaling to fit more content (Standar PFMEA & Layar Dashboard) */
+        /* Global UI Scaling to fit more content (Standar PFMEA) */
         html {
-            zoom: 80%; /* Skala otomatis agar tampilan pada posisi 100% browser langsung pas & proporsional */
             font-size: 14px; /* Scales down all rem-based Bootstrap classes globally */
             background-color: #f3f3f4 !important;
         }
@@ -35,7 +34,7 @@
         #wrapper {
             display: flex !important;
             width: 100% !important;
-            min-height: 125vh !important; /* 125vh * 0.8 = 100vh di browser */
+            min-height: 100vh !important;
             background-color: #2f4050 !important;
             overflow-x: hidden !important;
         }
@@ -53,7 +52,7 @@
             margin: 0 !important;
             padding: 0 15px !important;
             transition: all 0.25s ease !important;
-            min-height: 125vh !important; /* 125vh * 0.8 = 100vh di browser */
+            min-height: 100vh !important;
             display: flex !important;
             flex-direction: column !important;
             background-color: #f3f3f4 !important;
@@ -61,7 +60,45 @@
 
         .wrapper-content {
             flex: 1 0 auto !important;
-            padding: 20px 10px 40px !important;
+            padding: 10px 10px 20px !important;
+        }
+
+        /* Compact Page Heading & Breadcrumb */
+        .page-heading {
+            padding: 8px 15px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        .page-heading h2 {
+            font-size: 18px !important;
+            font-weight: 700 !important;
+            margin-top: 3px !important;
+            margin-bottom: 3px !important;
+            color: #1e293b !important;
+        }
+        .page-heading .breadcrumb {
+            padding: 0 !important;
+            margin-bottom: 0 !important;
+            background: transparent !important;
+            font-size: 11.5px !important;
+        }
+
+        /* Compact Ibox Card Sizing */
+        .ibox {
+            margin-bottom: 14px !important;
+        }
+        .ibox-title {
+            min-height: 36px !important;
+            padding: 8px 14px !important;
+            border-bottom: 1px solid #edf2f7 !important;
+        }
+        .ibox-title h5 {
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            margin: 0 !important;
+            line-height: 1.4 !important;
+        }
+        .ibox-content {
+            padding: 12px 14px !important;
         }
 
         .footer {
@@ -84,7 +121,7 @@
             width: calc(100% - 70px) !important;
             flex: 1 1 auto !important;
             margin: 0 !important;
-            min-height: 125vh !important;
+            min-height: 100vh !important;
             display: flex !important;
             flex-direction: column !important;
             background-color: #f3f3f4 !important;
@@ -230,6 +267,163 @@
         .bg-need-leader { background-color: #ed5565; color: #fff; }
         .bg-approved { background-color: #1ab394; color: #fff; }
         .bg-maris { background-color: #23c6c8; color: #fff; }
+
+        /* Ensure all action buttons inside ibox-tools have bright white text & icons */
+        .ibox-tools a.btn,
+        .ibox-tools a.btn i {
+            color: #ffffff !important;
+        }
+
+        /* Global Form Controls & Select2 Polish (Standar PFMEA Compact) */
+        .form-group {
+            margin-bottom: 0.5rem;
+        }
+        .form-group label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 2px;
+        }
+        .form-control {
+            height: 29px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 4px !important;
+            font-size: 11.5px !important;
+            color: #1e293b !important;
+            background-color: #ffffff !important;
+            padding: 2px 8px !important;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+        }
+        textarea.form-control {
+            height: auto !important;
+        }
+        .form-control:focus {
+            border-color: #1ab394 !important;
+            outline: 0 !important;
+            box-shadow: 0 0 0 0.15rem rgba(26, 179, 148, 0.2) !important;
+        }
+        .form-control:disabled,
+        .form-control[readonly] {
+            background-color: #f1f5f9 !important;
+            border-color: #e2e8f0 !important;
+            color: #94a3b8 !important;
+            cursor: not-allowed !important;
+        }
+
+        /* Direct Photo Thumbnail Preview in Tables */
+        .photo-thumb-link {
+            display: inline-block;
+            text-decoration: none !important;
+            line-height: 1;
+        }
+        .photo-thumb-link:hover img {
+            transform: scale(1.12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+            border-color: #1ab394 !important;
+        }
+
+        /* Select2 Single Selection Styling */
+        .select2-container {
+            width: 100% !important;
+            display: block !important;
+        }
+        .select2-container--open {
+            z-index: 99999 !important;
+        }
+        .select2-container .select2-selection--single {
+            height: 29px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 4px !important;
+            padding: 1px 8px !important;
+            font-size: 11.5px !important;
+            background-color: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+        }
+        .select2-container--default.select2-container--focus .select2-selection--single,
+        .select2-container--default.select2-container--open .select2-selection--single {
+            border-color: #1ab394 !important;
+            outline: 0 !important;
+            box-shadow: 0 0 0 0.15rem rgba(26, 179, 148, 0.2) !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 25px !important;
+            color: #1e293b !important;
+            font-size: 11.5px !important;
+            padding-left: 0 !important;
+            padding-right: 18px !important;
+            font-weight: 500 !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__placeholder {
+            color: #64748b !important;
+            font-size: 11.5px !important;
+            font-weight: 400 !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 27px !important;
+            right: 6px !important;
+            top: 1px !important;
+            width: 16px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow b {
+            border-color: #64748b transparent transparent transparent !important;
+            border-width: 4px 4px 0 4px !important;
+        }
+        .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+            border-color: transparent transparent #1ab394 transparent !important;
+            border-width: 0 4px 4px 4px !important;
+        }
+        .select2-dropdown {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 4px !important;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12) !important;
+            font-size: 11.5px !important;
+            z-index: 99999 !important;
+            background-color: #ffffff !important;
+        }
+        .select2-container--default .select2-search--dropdown {
+            padding: 4px 5px !important;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 3px !important;
+            padding: 3px 6px !important;
+            font-size: 11.5px !important;
+            height: 25px !important;
+            outline: none !important;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+            border-color: #1ab394 !important;
+        }
+        .select2-results__option {
+            padding: 4px 8px !important;
+            font-size: 11.5px !important;
+            line-height: 1.35 !important;
+            color: #1e293b !important;
+        }
+        .select2-results__options {
+            max-height: 140px !important;
+            overflow-y: auto !important;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #1ab394 !important;
+            color: #ffffff !important;
+        }
+        .select2-container--default .select2-results__option[aria-selected="true"] {
+            background-color: #f1f5f9 !important;
+            color: #1e293b !important;
+            font-weight: 600 !important;
+        }
+        .select2-container--default.select2-container--disabled .select2-selection--single {
+            background-color: #f1f5f9 !important;
+            border-color: #e2e8f0 !important;
+            cursor: not-allowed !important;
+            opacity: 0.75 !important;
+        }
+        .select2-container--default.select2-container--disabled .select2-selection--single .select2-selection__rendered {
+            color: #94a3b8 !important;
+        }
     </style>
 </head>
 <body>
@@ -245,7 +439,7 @@
                     <div class="navbar-header">
                         <a class="navbar-minimalize minimalize-styl-2 btn btn-primary" href="#"><i class="fa fa-bars"></i></a>
                         <span class="m-r-sm text-muted welcome-message font-bold d-none d-sm-inline-block" style="padding: 14px 20px; font-size: 15px;">
-                            <i class="fa fa-cube text-navy"></i> CRUSHING VALIDATION SYSTEM — PT ASTRA JUOKU INDONESIA
+                            <i class="fa fa-cube text-navy"></i> CRUSHING VALIDATION SYSTEM
                         </span>
                     </div>
                     <ul class="nav navbar-top-links navbar-right">
@@ -254,11 +448,6 @@
                                 <i class="fa fa-user-circle"></i> {{ auth()->user()->full_name ?? auth()->user()->username }} 
                                 <span class="badge badge-primary">{{ auth()->user()->formatted_role ?: strtoupper(auth()->user()->role) }}</span>
                             </span>
-                        </li>
-                        <li>
-                            <a href="{{ route('to.portal') }}" class="btn btn-link text-muted" style="text-decoration: none; padding: 14px 10px;">
-                                <i class="fa fa-th-large text-navy"></i> Portal AJI
-                            </a>
                         </li>
                         <li>
                             <form action="{{ route('logout') }}" method="POST" id="logout-form" style="display: inline;">
@@ -314,35 +503,103 @@
     <script src="{{ asset('js/jquery.dataTables.min.js') }}"></script>
     <script src="{{ asset('js/plugins/chartJs/Chart.min.js') }}"></script>
     <script src="{{ asset('js/inspinia.js') }}"></script>
-    <script>
-        window.paceOptions = {
-            ajax: false,
-            restartOnRequestAfter: false,
-            restartOnPushState: false
-        };
-    </script>
     <script src="{{ asset('js/plugins/pace/pace.min.js') }}"></script>
     <script src="{{ asset('js/plugins/select2/select2.full.min.js') }}"></script>
     <script src="{{ asset('js/sweetalert2.all.min.js') }}"></script>
 
     <script>
-        // SweetAlert Toast & Flash Messages
-        const Toast = Swal.mixin({
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3500,
-            timerProgressBar: true
+        // Ensure Select2 dropdown always opens downwards (never flips above)
+        if (typeof $ !== 'undefined' && $.fn.select2 && $.fn.select2.amd) {
+            try {
+                $.fn.select2.amd.require(['select2/dropdown/attachBody'], function(AttachBody) {
+                    var origPosition = AttachBody.prototype._positionDropdown;
+                    AttachBody.prototype._positionDropdown = function() {
+                        origPosition.apply(this, arguments);
+
+                        if (this.$dropdown && this.$dropdown.hasClass('select2-dropdown--above')) {
+                            this.$dropdown.removeClass('select2-dropdown--above').addClass('select2-dropdown--below');
+                            this.$container.removeClass('select2-container--above').addClass('select2-container--below');
+                            var top = this.$container.offset().top + this.$container.outerHeight(false);
+                            this.$dropdownContainer.css('top', top + 'px');
+                        }
+                    };
+                });
+            } catch (err) {
+                console.warn('Select2 attachBody patch could not be applied:', err);
+            }
+        }
+
+        // Auto-scroll viewport seamlessly if dropdown extends near bottom of screen
+        $(document).on('select2:open', function() {
+            setTimeout(function() {
+                var $dropdown = $('.select2-dropdown:visible');
+                if ($dropdown.length) {
+                    var dropdownBottom = $dropdown.offset().top + $dropdown.outerHeight();
+                    var windowBottom = $(window).scrollTop() + $(window).height();
+                    if (dropdownBottom > windowBottom - 10) {
+                        var diff = dropdownBottom - windowBottom + 20;
+                        $('html, body').animate({
+                            scrollTop: $(window).scrollTop() + diff
+                        }, 120);
+                    }
+                }
+            }, 60);
         });
 
+        // SweetAlert Utility Popup (Kotak di Tengah Layar)
+        const Toast = Swal.mixin({
+            position: 'center',
+            showConfirmButton: false,
+            timer: 1600,
+            timerProgressBar: true,
+            width: '350px',
+            padding: '24px 20px',
+            customClass: {
+                popup: 'rounded-lg shadow'
+            }
+        });
+
+        // Flash Notification Modals (Selaras di tengah layar dengan tombol konfirmasi)
         @if(session('success'))
-            Toast.fire({ icon: 'success', title: "{{ session('success') }}" });
+            Swal.fire({
+                title: 'Berhasil!',
+                text: "{{ session('success') }}",
+                icon: 'success',
+                confirmButtonColor: '#1ab394',
+                confirmButtonText: '<i class="fa fa-check"></i> OK',
+                timer: 3500,
+                timerProgressBar: true,
+                customClass: {
+                    confirmButton: 'btn btn-primary px-4 py-2 font-bold'
+                },
+                buttonsStyling: false
+            });
         @endif
         @if(session('error'))
-            Toast.fire({ icon: 'error', title: "{{ session('error') }}" });
+            Swal.fire({
+                title: 'Gagal!',
+                text: "{{ session('error') }}",
+                icon: 'error',
+                confirmButtonColor: '#ed5565',
+                confirmButtonText: 'Tutup',
+                customClass: {
+                    confirmButton: 'btn btn-danger px-4 py-2 font-bold'
+                },
+                buttonsStyling: false
+            });
         @endif
         @if(session('warning'))
-            Toast.fire({ icon: 'warning', title: "{{ session('warning') }}" });
+            Swal.fire({
+                title: 'Peringatan!',
+                text: "{{ session('warning') }}",
+                icon: 'warning',
+                confirmButtonColor: '#f8ac59',
+                confirmButtonText: 'Mengerti',
+                customClass: {
+                    confirmButton: 'btn btn-warning px-4 py-2 font-bold'
+                },
+                buttonsStyling: false
+            });
         @endif
 
         // Global Dynamic Plugin Initializer
@@ -365,7 +622,22 @@
             }
             if ($.fn.select2) {
                 $('.select2').each(function() {
-                    $(this).select2({ width: '100%' });
+                    var $this = $(this);
+                    if ($this.hasClass('select2-hidden-accessible')) {
+                        return;
+                    }
+                    var minSearch = $this.data('minimum-results-for-search');
+                    var options = {
+                        width: '100%'
+                    };
+                    var $modal = $this.closest('.modal');
+                    if ($modal.length) {
+                        options.dropdownParent = $modal;
+                    }
+                    if (minSearch !== undefined) {
+                        options.minimumResultsForSearch = minSearch;
+                    }
+                    $this.select2(options);
                 });
             }
             if ($.fn.tooltip) {

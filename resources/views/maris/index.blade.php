@@ -77,13 +77,13 @@
 
                 @if($completedTickets->isNotEmpty())
                     @if(auth()->user()->isAboveMember())
-                    <form action="{{ route('maris.close_period') }}" method="POST">
+                    <form action="{{ route('maris.close_period') }}" method="POST" id="form-maris-close">
                         @csrf
                         <div class="form-group">
                             <label class="font-bold">Catatan Penutupan Periode (Opsional):</label>
                             <input type="text" name="notes" class="form-control" placeholder="Contoh: Penutupan Shift Malam Batch 1">
                         </div>
-                        <button type="submit" class="btn btn-danger btn-lg block full-width font-bold" onclick="return confirm('Tutup periode dan kunci transaksi tiket ini?')">
+                        <button type="submit" class="btn btn-danger btn-lg block full-width font-bold" id="btn-maris-close">
                             <i class="fa fa-lock"></i> Selesai Transaksi Crushing Ticket
                         </button>
                     </form>
@@ -113,3 +113,46 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    $('#form-maris-close').on('submit', function(e) {
+        e.preventDefault();
+        var form = this;
+        var ticketCount = {{ $completedTickets->count() }};
+
+        Swal.fire({
+            title: 'Tutup Periode MARIS?',
+            html: `Apakah Anda yakin ingin menutup periode ini?<br><br><span class="badge badge-danger px-3 py-2" style="font-size: 13px;"><i class="fa fa-lock"></i> <b>${ticketCount} Tiket</b> akan dikunci transaksinya.</span>`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ed5565',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="fa fa-lock"></i> Ya, Kunci & Selesaikan',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            focusCancel: true,
+            customClass: {
+                confirmButton: 'btn btn-danger px-4 py-2 font-bold',
+                cancelButton: 'btn btn-default px-4 py-2 font-bold ml-2'
+            },
+            buttonsStyling: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $('#btn-maris-close').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Menutup Periode...');
+                Swal.fire({
+                    title: 'Memproses Penutupan...',
+                    text: 'Mohon tunggu sebentar...',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => { Swal.showLoading(); }
+                });
+                form.submit();
+            }
+        });
+    });
+});
+</script>
+@endpush

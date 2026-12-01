@@ -7,6 +7,73 @@
 @endsection
 
 @section('content')
+<style>
+    /* Styling Filter Pencarian Tiket agar Lapang & Bebas Teks Tertutup */
+    .filter-bar-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 10px;
+        margin: 0;
+    }
+    .filter-group {
+        margin-bottom: 8px;
+    }
+    .filter-group label {
+        margin-bottom: 4px;
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #475569;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+    .filter-col-search {
+        flex: 2 1 200px;
+        min-width: 180px;
+    }
+    .filter-col-status {
+        flex: 1.5 1 155px;
+        min-width: 145px;
+    }
+    .filter-col-line {
+        flex: 1.1 1 115px;
+        min-width: 110px;
+    }
+    .filter-col-shift {
+        flex: 1.1 1 120px;
+        min-width: 115px;
+    }
+    .filter-col-date {
+        flex: 1.3 1 140px;
+        min-width: 135px;
+    }
+    .filter-col-btn {
+        flex: 0 0 auto;
+        min-width: 40px;
+    }
+    .filter-bar-row .form-control-sm {
+        height: 31px;
+        border-radius: 4px;
+        font-size: 12.5px;
+        border: 1px solid #cbd5e1;
+    }
+    .filter-bar-row select.form-control-sm {
+        padding-left: 8px;
+        padding-right: 22px;
+        cursor: pointer;
+    }
+    .filter-bar-row #btn-search-submit {
+        height: 31px;
+        min-width: 40px;
+        padding: 0 12px;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+
 <div class="row">
     <!-- Filter Card -->
     <div class="col-lg-12">
@@ -19,23 +86,24 @@
                     </a>
                 </div>
             </div>
-            <div class="ibox-content">
-                <form id="monitoring-filter-form" action="{{ route('monitoring.index') }}" method="GET" class="form-row align-items-end">
-                    <div class="col-md-3 form-group mb-2">
+            <div class="ibox-content" style="padding: 15px 20px 8px 20px;">
+                <form id="monitoring-filter-form" action="{{ route('monitoring.index') }}" method="GET" class="filter-bar-row">
+                    <div class="filter-group filter-col-search form-group mb-2">
                         <label class="font-bold"><small><i class="fa fa-ticket text-navy"></i> NOMOR / KODE TIKET</small></label>
                         <input type="text" id="search-ticket-input" name="ticket_number" value="{{ request('ticket_number') }}" class="form-control form-control-sm" placeholder="Ketik atau paste kode tiket di sini..." autocomplete="off">
                     </div>
-                    <div class="col-md-2 form-group mb-2">
+                    <div class="filter-group filter-col-status form-group mb-2">
                         <label class="font-bold"><small>STATUS TIKET</small></label>
                         <select name="status" class="form-control form-control-sm">
                             <option value="">Semua Status</option>
-                            <option value="Pending Pulling" {{ request('status') == 'Pending Pulling' ? 'selected' : '' }}>Pending Pulling</option>
-                            <option value="Need Leader Approval" {{ request('status') == 'Need Leader Approval' ? 'selected' : '' }}>Need Leader Approval</option>
-                            <option value="Approved" {{ request('status') == 'Approved' ? 'selected' : '' }}>Approved</option>
+                            <option value="Pending Pulling" {{ request('status') == 'Pending Pulling' ? 'selected' : '' }}>Menunggu Pulling</option>
+                            <option value="Need Leader Approval" {{ request('status') == 'Need Leader Approval' ? 'selected' : '' }}>Review Leader (Part Ditolak)</option>
+                            <option value="Approved" {{ request('status') == 'Approved' ? 'selected' : '' }}>Disetujui Pulling</option>
+                            <option value="Cancelled" {{ request('status') == 'Cancelled' ? 'selected' : '' }}>Dibatalkan</option>
                             <option value="MARIS Completed" {{ request('status') == 'MARIS Completed' ? 'selected' : '' }}>MARIS Completed</option>
                         </select>
                     </div>
-                    <div class="col-md-1 form-group mb-2">
+                    <div class="filter-group filter-col-line form-group mb-2">
                         <label class="font-bold"><small>LINE</small></label>
                         <select name="line" class="form-control form-control-sm">
                             <option value="">Semua</option>
@@ -44,7 +112,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-1 form-group mb-2">
+                    <div class="filter-group filter-col-shift form-group mb-2">
                         <label class="font-bold"><small>SHIFT</small></label>
                         <select name="shift" class="form-control form-control-sm">
                             <option value="">Semua</option>
@@ -53,16 +121,16 @@
                             <option value="Non-Shift" {{ request('shift') == 'Non-Shift' ? 'selected' : '' }}>Non-Shift</option>
                         </select>
                     </div>
-                    <div class="col-md-2 form-group mb-2">
+                    <div class="filter-group filter-col-date form-group mb-2">
                         <label class="font-bold"><small>DARI TANGGAL</small></label>
                         <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control form-control-sm">
                     </div>
-                    <div class="col-md-2 form-group mb-2">
+                    <div class="filter-group filter-col-date form-group mb-2">
                         <label class="font-bold"><small>SAMPAI TANGGAL</small></label>
                         <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control form-control-sm">
                     </div>
-                    <div class="col-md-1 form-group mb-2">
-                        <button type="submit" id="btn-search-submit" class="btn btn-sm btn-primary block full-width font-bold" title="Cari Tiket"><i class="fa fa-search"></i></button>
+                    <div class="filter-group filter-col-btn form-group mb-2">
+                        <button type="submit" id="btn-search-submit" class="btn btn-sm btn-primary font-bold" title="Cari Tiket"><i class="fa fa-search"></i></button>
                     </div>
                 </form>
             </div>
